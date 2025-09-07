@@ -1,0 +1,17 @@
+model:
+  name: ReportABMIL 
+  input_dim: 768 
+  hidden_dims: [256, 64]
+  output_dim: 1
+  time_bins: 4
+  loss: nll 
+
+training:
+  batch_size: 1
+  epoch: 40
+  lr: 0.0001 
+  fold: 5
+  save_model: False 
+
+data:
+  adaptor: report 

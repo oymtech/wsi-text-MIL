@@ -1,0 +1,21 @@
+model:
+  name: ReportMLP 
+  input_dim: 768 
+  hidden_dims: [256, 128]
+  output_dim: 1
+  time_bins: 4
+  # loss: nll 
+  loss: ifmle
+  label_text: True 
+
+  num_prompt_tokens: 3 
+
+training:
+  batch_size: 1
+  epoch: 40
+  lr: 0.0001 
+  fold: 5
+  save_model: False 
+
+data:
+  adaptor: report 

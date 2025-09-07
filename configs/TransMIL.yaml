@@ -1,0 +1,18 @@
+model:
+  name: TransMIL 
+  input_dim: 512 
+  hidden_dim: 256 
+  output_dim: 1
+  time_bins: 4
+  data_type: instance
+  loss: nll 
+
+training:
+  batch_size: 1
+  epoch: 40
+  lr: 0.0001 
+  fold: 5
+  save_model: True 
+
+data:
+  adaptor: patch

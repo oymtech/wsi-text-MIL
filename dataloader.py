@@ -1,0 +1,130 @@
+import h5py
+import torch
+import numpy as np
+import pandas as pd
+from torch.utils.data import Dataset, DataLoader, Subset 
+from torch_geometric.data import Data as PyGData 
+from sklearn.model_selection import KFold
+
+from dataclasses import dataclass
+from typing import Union
+
+Tensor = torch.Tensor
+
+
+# Save the split results of 5-fold cross-validation
+def save_kfold_indices(dataset, fold):
+    kf = KFold(n_splits=fold, shuffle=True)
+    splits = list(kf.split(range(len(dataset))))
+    return splits
+
+# Load the k-fold data for training and validation 
+def load_kfold_data(dataset, splits, fold):
+    train_indices, val_indices = splits[fold]
+    train_data = Subset(dataset, train_indices)
+    val_data = Subset(dataset, val_indices)
+    return train_data, val_data
+
+# Create data loaders for training and validation datasets 
+def create_data_loaders(train_data, val_data, batch_size):
+    num = 4
+    train_loader = DataLoader(train_data, batch_size=batch_size, shuffle=True, num_workers=num)
+    val_loader = DataLoader(val_data, batch_size=batch_size, shuffle=False, num_workers=num)
+    return train_loader, val_loader
+
+@dataclass
+class MILSample:
+    img: Union[Tensor, list[Tensor]]  # Image features, can be a list of tensors
+    caption: Tensor 
+    report: Tensor
+    time: Union[int, float, Tensor]
+    time_bin: Union[int, Tensor]
+    status: Union[int, Tensor]
+
+    # def __post_init__(self):
+    #     if isinstance(self.img, Tensor):
+    #         self.img = [self.img]
+
+    def __iter__(self):
+        yield from (self.img, self.caption, self.report, self.time, self.time_bin, self.status)    
+
+
+class MIL_dataset(Dataset):
+    def __init__(self, cancer, config):
+
+        self.label = pd.read_csv(f'/mnt/ougy/WSI/{cancer}/label.csv')
+        img_path = f'/mnt/ougy/WSI/{cancer}/img/' 
+        report_path = '/mnt/ougy/ClinicalReport/GPTClean/feature2/' 
+
+        self.imgs, self.captions = self.__load_imgs(img_path, self.label['case_submitter_id'].values) 
+
+        self.reports = self.__load_reports(report_path, self.label['case_submitter_id'].values) 
+
+        self.survival_time_bins = self.__calculate_discrete_time_bin(config['model']['time_bins']) 
+
+    def __len__(self):
+        return len(self.label)
+    
+    def __load_label(self, idx):
+       pid = self.label.iloc[idx]['case_submitter_id']
+       time = self.label.iloc[idx]['days_to_last_follow_up']
+       status = self.label.iloc[idx]['vital_status']
+       return pid, time, status 
+
+    def __load_imgs(self, path, ids):
+        imgs = [] 
+        captions = []
+        for i in ids:
+            img_path = path + f'{i}.h5'
+            img = h5py.File(img_path, 'r')
+            imgs.append(img['image_features'])
+            captions.append(img['text_features'])
+        return imgs, captions
+    
+    def __load_reports(self, path, ids):
+        reports = []
+        for i in ids:
+            report_path = path + f'{i}.pt'
+            report = torch.load(report_path)
+            reports.append(report)
+        return reports
+
+    def __calculate_discrete_time_bin(self, bins=4):
+        survival_times = self.label['days_to_last_follow_up'].values
+        sorted_times = np.sort(survival_times)
+        split_points_indices = [int(len(sorted_times) * p / bins) for p in range(1, bins)]
+        split_points = sorted_times[split_points_indices]
+
+        time_partition_idx_list = []
+        for time in survival_times:
+            for i in range(len(split_points)):
+                if time < split_points[i]:
+                    time_partition_idx_list.append(i)
+                    break
+            else:
+                time_partition_idx_list.append(len(split_points))
+        return time_partition_idx_list
+    
+
+    def __transform(self, data):
+        if isinstance(data, list):
+            data = [torch.tensor(item, dtype=torch.float32) for item in data]
+        elif isinstance(data, PyGData):
+            data = [data.x, data.edge_index]
+        else:
+            data = torch.tensor(data, dtype=torch.float32) 
+        return data
+
+    def __getitem__(self, idx):
+        _, time, status = self.__load_label(idx)
+        time_bin = self.survival_time_bins[idx]
+
+        img = self.imgs[idx]
+        caption = self.captions[idx]
+        report = self.reports[idx]
+
+        data = self.__transform(img), self.__transform(caption), self.__transform(report), time, time_bin, status
+
+        sample = MILSample(*data)
+
+        return sample 

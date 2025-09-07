@@ -1,0 +1,20 @@
+model:
+  name: PatchCaptionABEarly
+
+  input_dim: 1024 
+  text_input_dim: 512  
+  hidden_dims: [256, 64] 
+
+  output_dim: 1
+  time_bins: 4
+  loss: nll 
+
+training:
+  batch_size: 1
+  epoch: 40
+  lr: 0.0001 
+  fold: 5
+  save_model: False 
+
+data:
+  adaptor: patch_text 
