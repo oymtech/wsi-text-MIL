@@ -19,13 +19,16 @@ model:
   bimamba_type: v2
   nslices: 4
 
-
 training:
   batch_size: 1
-  epoch: 40
+  epoch: 150 
   lr: 0.0001 
   fold: 5
-  save_model: False 
+  warmup: 5
+  patience: 25 
+  start_epoch: 0 
+  verbose: False
+  save_model: True 
 
 data:
   adaptor: patch_text 

@@ -2,7 +2,7 @@ import h5py
 import torch
 import numpy as np
 import pandas as pd
-from torch.utils.data import Dataset, DataLoader, Subset 
+from torch.utils.data import Dataset, DataLoader, Subset, random_split 
 from torch_geometric.data import Data as PyGData 
 from sklearn.model_selection import KFold
 
@@ -19,18 +19,38 @@ def save_kfold_indices(dataset, fold):
     return splits
 
 # Load the k-fold data for training and validation 
-def load_kfold_data(dataset, splits, fold):
-    train_indices, val_indices = splits[fold]
+# def load_kfold_data(dataset, splits, fold):
+#     train_indices, val_indices = splits[fold]
+#     train_data = Subset(dataset, train_indices)
+#     val_data = Subset(dataset, val_indices)
+#     return train_data, val_data
+def load_kfold_data(dataset, splits, fold, val_ratio=0.2):
+    train_indices, test_indices = splits[fold]
+
+    train_size = int(len(train_indices) * (1 - val_ratio))
+    val_size = len(train_indices) - train_size
+    train_indices, val_indices= random_split(train_indices, [train_size, val_size])
+
     train_data = Subset(dataset, train_indices)
     val_data = Subset(dataset, val_indices)
-    return train_data, val_data
+    test_data = Subset(dataset, test_indices)
+
+    return train_data, val_data, test_data
 
 # Create data loaders for training and validation datasets 
-def create_data_loaders(train_data, val_data, batch_size):
+# def create_data_loaders(train_data, val_data, batch_size):
+#     num = 4
+#     train_loader = DataLoader(train_data, batch_size=batch_size, shuffle=True, num_workers=num)
+#     val_loader = DataLoader(val_data, batch_size=batch_size, shuffle=False, num_workers=num)
+#     return train_loader, val_loader
+
+# Create data loaders for training and validation datasets 
+def create_data_loaders(train_data, val_data, test_data, batch_size):
     num = 4
     train_loader = DataLoader(train_data, batch_size=batch_size, shuffle=True, num_workers=num)
     val_loader = DataLoader(val_data, batch_size=batch_size, shuffle=False, num_workers=num)
-    return train_loader, val_loader
+    test_data = DataLoader(test_data, batch_size=batch_size, shuffle=False, num_workers=num)
+    return train_loader, val_loader, test_data
 
 @dataclass
 class MILSample:
@@ -52,9 +72,14 @@ class MILSample:
 class MIL_dataset(Dataset):
     def __init__(self, cancer, config):
 
-        self.label = pd.read_csv(f'/mnt/ougy/WSI/{cancer}/label.csv')
-        img_path = f'/mnt/ougy/WSI/{cancer}/img/' 
-        report_path = '/mnt/ougy/ClinicalReport/GPTClean/feature2/' 
+        # self.label = pd.read_csv(f'/mnt/ougy/WSI/{cancer}/label.csv')
+        # img_path = f'/mnt/ougy/WSI/{cancer}/img/' 
+        # report_path = '/mnt/ougy/ClinicalReport/GPTClean/{cancer}/feature2/' 
+
+        # temporal path
+        self.label = pd.read_csv(f'/workspace/LDP-VAE/data/{cancer}/label_modality_map.csv')
+        img_path = f'/workspace/LDP-VAE/data/{cancer}/img/'
+        report_path = f'/workspace/LDP-VAE/data/{cancer}/report/'
 
         self.imgs, self.captions = self.__load_imgs(img_path, self.label['case_submitter_id'].values) 
 

@@ -1,6 +1,8 @@
 import yaml
 
-from models import ABMIL, DeepAttnMISL, ReportMLP, TransMIL, PatchGCN, WiKG,  PatchCaption, S4MIL, MambaMIL, PatchReport
+from models import DeepAttnMISL, ReportMLP, TransMIL, PatchGCN, WiKG,  PatchCaption, S4MIL, PatchReport
+from models.ABMIL import ABMIL
+from models.Mamba import MambaMIL
 from models.RRTMIL import RRTMIL 
 
 def load_model_config(model_name):
@@ -8,7 +10,6 @@ def load_model_config(model_name):
     with open(path, 'r') as f:
         config = yaml.safe_load(f)
     return config
-
 
 def get_model_class(model_name):
     model_map = {
@@ -26,10 +27,6 @@ def get_model_class(model_name):
         'CaptionABMIL': ABMIL.ABMIL,
         'CaptionMambaMILv2': MambaMIL.MambaMIL,
 
-        'PatchCaptionABEarly': PatchCaption.PatchCaptionABEarly,  
-        'PatchCaptionABLate': PatchCaption.PatchCaptionABLate,
-        'PatchCaptionMaEarly': PatchCaption.PatchCaptionMaEarly,
-        'PatchCaptionMaLate': PatchCaption.PatchCaptionMaLate,
         'PatchCaptionMaLate2': PatchCaption.PatchCaptionMaLate2,
         'PatchCaptionAssist': PatchCaption.PatchCaptionAssist,
 
@@ -41,8 +38,9 @@ def get_model_class(model_name):
         'PatchReportAssist2': PatchReport.PatchReportAssist2,
         'PatchReportAssist3': PatchReport.PatchReportAssist3,
 
-
         'CaptionReportAssist': PatchReport.PatchReportAssist3,
+
+        'PatchCaptionGuided': PatchCaption.PatchCaptionGuided,
     }
 
     model_class = model_map.get(model_name)

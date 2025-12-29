@@ -9,7 +9,7 @@ import numpy as np
 import torch.nn as nn
 from nystrom_attention import NystromAttention
 
-from .layers import HazardEmbedding
+from .layers.predict import HazardPredict
 
 class TransLayer(nn.Module):
     def __init__(self, dim=512):
@@ -62,7 +62,7 @@ class TransMIL(nn.Module):
 
         self.norm = nn.LayerNorm(config['hidden_dim'])
 
-        self.fc = HazardEmbedding(config['hidden_dim'], config['output_dim'], config['time_bins'], config['loss'] == 'nll')
+        self.fc = HazardPredict(config['hidden_dim'], config['output_dim'], config['time_bins'], config['loss'] == 'nll')
 
 
     def forward(self, x):

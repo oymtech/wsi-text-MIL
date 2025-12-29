@@ -7,7 +7,7 @@ model:
   output_dim: 1
   time_bins: 4
 
-  loss: ifmle 
+  loss: nll # nll or ifmle
 
   act: relu 
   dropout: 0.2

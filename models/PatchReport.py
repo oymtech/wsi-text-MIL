@@ -1,8 +1,9 @@
 import torch
 import torch.nn as nn
-from .ABMIL import ABMIL
-from .MambaMIL import MambaMIL
-from .layers import HazardEmbedding
+from .ABMIL.ABMIL import ABMIL
+from .Mamba.MambaMIL import MambaMIL
+from .layers.predict import HazardPredict
+from .layers.attention import CondLayerNorm
 
 class PatchReport(MambaMIL):
     def __init__(self, config):
@@ -49,7 +50,7 @@ class PatchReportAssist(MambaMIL):
         report_config['input_dim'] = config['report_input_dim']
         self.report_agg = ABMIL(report_config)  
 
-        self.fc = HazardEmbedding(config['hidden_dims'][0]*3, config['output_dim'], config['time_bins'], config['loss'] == 'nll')
+        self.fc = HazardPredict(config['hidden_dims'][0]*3, config['output_dim'], config['time_bins'], config['loss'] == 'nll')
     
     def _similarity_aggregate(self, i_h, report):
         A = torch.cosine_similarity(i_h, report, dim=-1)
@@ -67,7 +68,7 @@ class PatchReportAssist(MambaMIL):
         r_p = self.report_proj(report)  # Transform report to match input dimension
 
         i_h = self.mamba_process(img)
-        i_hh = self._aggregate(i_h)
+        i_hh = self.aggregate(i_h)
         i_hr = self._similarity_aggregate(i_h, r_p)
 
         r_h = self.report_agg.get_aggregated_features(report)
@@ -87,7 +88,7 @@ class PatchReportAssist2(MambaMIL):
         self.report_agg = ABMIL(report_config)  
 
         self.cross_attention = nn.MultiheadAttention(embed_dim=config['hidden_dims'][0], num_heads=8, batch_first=True)
-        self.fc = HazardEmbedding(config['hidden_dims'][0]*2, config['output_dim'], config['time_bins'], config['loss'] == 'nll')
+        self.fc = HazardPredict(config['hidden_dims'][0]*2, config['output_dim'], config['time_bins'], config['loss'] == 'nll')
     
     def forward(self, x):
         
@@ -100,25 +101,12 @@ class PatchReportAssist2(MambaMIL):
         i_hr = self.cross_attention(r_p, i_h, i_h)[0]  # Cross-attention between image and report features
         i_h = i_h + i_hr
 
-        i_h = self._aggregate(i_h)
+        i_h = self.aggregate(i_h)
         r_h = self.report_agg.get_aggregated_features(report)
 
         h = torch.cat((i_h, r_h), dim=-1)
 
         return self.fc(h)
-
-
-class CondLayerNorm(nn.Module):
-    def __init__(self, d, eps=1e-5):
-        super().__init__()
-        self.norm = nn.LayerNorm(d, eps=eps)
-        self.gamma = nn.Linear(d, d)
-        self.beta  = nn.Linear(d, d)
-    def forward(self, x, cond):          # x:[B,L,d]  cond:[B,1,d]
-        x = self.norm(x)
-        gamma = self.gamma(cond)
-        beta  = self.beta(cond)
-        return gamma * x + beta
 
 
 class PatchReportAssist3(MambaMIL):
@@ -157,6 +145,6 @@ class PatchReportAssist3(MambaMIL):
         report = self.report_layer(report)  # Transform report to match input dimension
 
         h = self.mamba_process(img, report)
-        h = self._aggregate(h)  
+        h = self.aggregate(h)  
 
         return self.fc(h) 

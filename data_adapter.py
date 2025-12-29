@@ -8,7 +8,7 @@ class Adaptor(ABC):
         self.loss_type = loss_type
 
     def time_label(self, sample: MILSample):
-        return sample.time_bin, sample.status
+        return sample.time, sample.time_bin, sample.status
 
     def __call__(self, sample: MILSample):
         return sample
@@ -49,6 +49,11 @@ class PatchReportMILAdaptor(Adaptor):
 class CaptionReportMILAdaptor(Adaptor):
     def __call__(self, s: MILSample):
         return [s.caption, s.report], self.time_label(s)
+
+@register("patch_text_report")
+class PatchCaptionReportMILAdaptor(Adaptor):
+    def __call__(self, s: MILSample):
+        return [s.img, s.caption, s.report], self.time_label(s)
 
 def build_adaptor(cfg: dict):
     name = cfg["data"]["adaptor"]

@@ -1,136 +1,98 @@
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
-from .ABMIL import ABMIL
-from .MambaMIL import MambaMIL
-from .layers import HazardEmbedding
-# from .MambaMIL import AggregatedBlock
-
-class PatchCaptionABEarly(ABMIL):
-    def __init__(self, config):
-        super(PatchCaptionABEarly, self).__init__(config)
-        self.text_embedding = nn.Linear(config['text_input_dim'], config['text_input_dim'])  # Text embedding layer
-
-    def _preprocess(self, x):
-        img, caption = x
-        caption = self.text_embedding(caption) 
-        x = torch.cat((img, caption), dim=-1)
-        return x
-
-
-class PatchCaptionABLate(nn.Module):
-    def __init__(self, config):
-        super(PatchCaptionABLate, self).__init__()
-        self.img_embedding = ABMIL(config)
-        self.text_embedding = ABMIL(config) 
-
-        self.fc = HazardEmbedding(config['hidden_dims'][0]*2, config['output_dim'], config['time_bins'], config['loss'] == 'nll')
-
-    def forward(self, x):
-        img, caption = x
-
-        img_features = self.img_embedding.get_aggregated_features(img)
-        caption_features = self.text_embedding.get_aggregated_features(caption)
-        Zs = [img_features, caption_features]
-
-        Zs = torch.cat(Zs, dim=-1)  # stack along batch dimension
-
-        return self.fc(Zs) 
-
-class PatchCaptionMaEarly(MambaMIL):
-    def __init__(self, config):
-        super(PatchCaptionMaEarly, self).__init__(config)
-        self.text_embedding = nn.Linear(config['text_input_dim'], config['text_input_dim'])  # Text embedding layer
-
-    def _preprocess(self, x):
-        img, caption = x
-        caption = self.text_embedding(caption) 
-        x = torch.cat((img, caption), dim=-1)
-        return x
-
-class PatchCaptionMaLate(nn.Module):
-    def __init__(self, config, text_encoder=None):
-        super(PatchCaptionMaLate, self).__init__()
-        self.img_embedding = MambaMIL(config)
-        self.caption_embedding = MambaMIL(config) 
-
-        self.fc = HazardEmbedding(config['hidden_dims'][0]*2, config['time_bins'])
-
-        self.text_encoder = text_encoder
-        self.text_embedding = nn.Linear(768, config['hidden_dims'][0]*2) if text_encoder is not None else None
-
-    def forward(self, x):
-        img, caption = x
-
-        img_features = self.img_embedding.get_aggregated_features(img)
-        caption_features = self.caption_embedding.get_aggregated_features(caption)
-        Zs = [img_features, caption_features]
-
-        Z = torch.cat(Zs, dim=-1)  # stack along batch dimension
-
-        if self.text_encoder is None:
-            return self.fc(Z) 
-
-        Z = F.normalize(Z, dim=-1) 
-
-        text_features = self.text_encoder() 
-        text_features = self.text_embedding(text_features)
-        text_features = F.normalize(text_features, dim=-1)
-
-        logits = Z @ text_features.T  
-
-        pred = F.softmax(logits, dim=-1) 
-        return pred
-
-class PairAttn(nn.Module):
-    def __init__(self, d_in, d_model):
-        super().__init__()
-        self.q = nn.Linear(d_in, d_model)
-        self.kv = nn.Linear(d_in, d_model * 2)
-        self.scale = d_model ** -0.5
-        self.out = nn.Linear(d_model, d_model)
-
-    def forward(self, x1, x2):
-        # x1,x2: [B, N, d_in]  N=序列长度
-        q, k, v = self.q(x1), *self.kv(x2).chunk(2, dim=-1)
-        attn = (q @ k.transpose(-2, -1)) * self.scale     # [B, N, N]
-        attn = attn.softmax(dim=-1)
-        out = attn @ v                                    # [B, N, d_model]
-        return self.out(out)
+from .Mamba.MambaMIL import MambaMIL
+from .layers.layer import MambaProcess, AttentionPool
+from .layers.predict import HazardPredict
+from .layers.attention import GateCrossV2
 
 class PatchCaptionMaLate2(nn.Module):
     def __init__(self, config):
         super(PatchCaptionMaLate2, self).__init__()
-        self.img_embedding = MambaMIL(config)
-        self.text_embedding = MambaMIL(config) 
-        self.pair_attn = PairAttn(config['hidden_dims'][0], config['hidden_dims'][0])
-        # self._aggregate = AggregatedBlock(config['hidden_dims'][0]*2, config['hidden_dims'][1]) 
-        self._aggregate = None  
+        self.img_embedding = MambaProcess(config)
+        self.caption_embedding = MambaProcess(config) 
+
+        self.aggregate = AttentionPool(config)
+        self.aggregate2 = AttentionPool(config)
         
-        self.fc = HazardEmbedding(config['hidden_dims'][0]*2, config['output_dim'], config['time_bins'], config['loss'] == 'nll')
-    
-    def forward(self, x):
+        self.fc = HazardPredict(config['hidden_dims'][0]*2, config['time_bins'])
+
+        self.drop = nn.Dropout(0.3)
+
+        self.pair_attn = GateCrossV2(config['hidden_dims'][0])
+
+    def forward(self, x, **kwargs):
         img, caption = x
 
-        img_features = self.img_embedding.mamba_process(img)
-        caption_features = self.text_embedding.mamba_process(caption)
-        out = self.pair_attn(caption_features, img_features)  # [B, K, d_model] 
-        out = torch.cat((img_features, out), dim=-1)
+        img_features = self.img_embedding(img)
+        caption_features = self.caption_embedding(caption)
 
-        Zs = self._aggregate(out) 
-        return self.fc(Zs) 
+        out = self.pair_attn(img_features, caption_features)  
 
+        img_aggregated = self.aggregate(img_features)
+        caption_aggregated = self.aggregate2(out)
+
+        Z = torch.cat([img_aggregated, caption_aggregated], dim=-1)
+        Z = self.drop(Z)
+
+        return self.fc(Z) 
+
+class PatchCaptionGuided(nn.Module):
+    def __init__(self, config):
+        super(PatchCaptionGuided, self).__init__()
+        self.img_embedding = MambaProcess(config)
+        self.caption_embedding = MambaProcess(config) 
+
+        self.aggregate = AttentionPool(config)
+        self.aggregate2 = AttentionPool(config)
+        
+        self.fc = HazardPredict(config['hidden_dims'][0]*2, config['time_bins'])
+
+        self.drop = nn.Dropout(0.3)
+
+        self.pair_attn = GateCrossV2(config['hidden_dims'][0])
+        self.report_layer = nn.Linear(config['report_input_dim'], config['hidden_dims'][0])
+
+    def forward(self, x, is_training=True):
+        img, caption, report = x
+
+        img_features, img_list = self.img_embedding(img, return_all_layers=True)
+        caption_features, caption_list = self.caption_embedding(caption, return_all_layers=True)
+
+        out = self.pair_attn(img_features, caption_features)  
+        img_aggregated = self.aggregate(img_features)
+        caption_aggregated = self.aggregate2(out)
+        Z = torch.cat([img_aggregated, caption_aggregated], dim=-1)
+        Z = self.drop(Z)
+
+        if not is_training:
+            return self.fc(Z)
+
+        report = self.report_layer(report)
+        img_guided_feature, img_guided_list = self.img_embedding.guide_forward(img, report)
+        caption_guided_feature, caption_guided_list = self.caption_embedding.guide_forward(caption, report)
+        out2 = self.pair_attn(img_guided_feature, caption_guided_feature)
+        img_aggregated2 = self.aggregate(img_guided_feature)
+        caption_aggregated2 = self.aggregate2(out2)
+        Z2 = torch.cat([img_aggregated2, caption_aggregated2], dim=-1)
+        Z2 = self.drop(Z2)
+
+        img_list = torch.cat(img_list, dim=-1)
+        caption_list = torch.cat(caption_list, dim=-1)
+        img_guided_list = torch.cat(img_guided_list, dim=-1)
+        caption_guided_list = torch.cat(caption_guided_list, dim=-1)
+
+        return (self.fc(Z), self.fc(Z2)), (img_list, img_guided_list), (caption_list, caption_guided_list) 
 
 class PatchCaptionAssist(nn.Module):
-    def __init__(self, config):
+    def __init__(self, config,  text_encoder=None):
         super(PatchCaptionAssist, self).__init__()
         self.img_embedding = MambaMIL(config)
-        self.text_embedding = MambaMIL(config) 
+        self.caption_embedding = MambaMIL(config) 
 
     def _attn_aggregate(self, img, caption):
         img_A = self.img_embedding.get_attention(img) 
-        caption_A = self.text_embedding.get_attention(caption)
+        caption_A = self.caption_embedding.get_attention(caption)
         A = torch.stack([img_A, caption_A], dim=-1).mean(dim=-1)  # [B, 2, K, n]
 
         h = torch.bmm(A, img) # [B, K, 512]
@@ -141,7 +103,7 @@ class PatchCaptionAssist(nn.Module):
         img, caption = x 
 
         img = self.img_embedding.mamba_process(img)
-        caption = self.text_embedding.mamba_process(caption)
+        caption = self.caption_embedding.mamba_process(caption)
         h = self._attn_aggregate(img, caption)
 
         out = self.img_embedding.fc(h)

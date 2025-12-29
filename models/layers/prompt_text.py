@@ -1,36 +1,7 @@
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
-
-class HazardEmbedding(nn.Module):
-    def __init__(self, input_dim, time_bins):
-        super(HazardEmbedding, self).__init__()
-        self.linear = nn.Sequential(nn.Linear(input_dim, time_bins), nn.Sigmoid())
-
-    def forward(self, x):
-        hazard = self.linear(x)
-        return hazard
-
-
-class IncidenceEmbedding(nn.Module):
-    def __init__(self, hidden_dim, text_encoder):
-        super(IncidenceEmbedding, self).__init__()
-        self.text_encoder = text_encoder
-        self.text_embedding = nn.Linear(768, hidden_dim) 
-
-    def forward(self, Z):
-        Z = F.normalize(Z, dim=-1) 
-
-        text_features = self.text_encoder() 
-        text_features = self.text_embedding(text_features)
-        text_features = F.normalize(text_features, dim=-1)
-
-        logits = Z @ text_features.T  
-
-        pred = F.softmax(logits, dim=-1) 
-        return pred
-
 from transformers import AutoTokenizer, AutoModel
+import torch.nn.functional as F
 
 class CachedLearnablePromptEncoder(nn.Module):
     def __init__(
@@ -136,11 +107,62 @@ class CachedLearnablePromptEncoder(nn.Module):
         # 5. 提取特征
         return outputs.last_hidden_state.mean(dim=1)
 
+import json 
+def _label_to_text(bins):
+    path = 'configs/survival_prompts.json' 
+    with open(path, 'r') as f:
+        data = json.load(f)
 
-# --------------------------
-# 集成到你的主模型中
-# --------------------------
-class YourMainModel(nn.Module):
+    context = data['context_templates']
+    classes = data['class_names']
+
+    texts = [] 
+
+    for b in range(bins):
+        pre_context = context[0]
+        survival_context = classes[str(b)][0]
+
+        text = pre_context + survival_context
+
+        texts.append(text)
+
+    return texts
+
+class PromptPredictionWrapper(nn.Module):
+    def __init__(self, core_model, config):
+        super().__init__()
+        self.core_model = core_model  
+
+        text_of_label = _label_to_text(config['model']['time_bins'])
+
+        self.text_encoder = CachedLearnablePromptEncoder(
+                model_path= r"/mnt/ougy/OpenModelWeight/ClinicalBERT/",
+                fixed_texts= text_of_label,
+                num_prompt_tokens=2,
+                prompt_position="front"
+            ) 
+
+        text_default_embedding_dim = 768
+        self.text_embedding = nn.Linear(
+            text_default_embedding_dim, config['hidden_dims'][0]
+        )
+
+        self.config = config
+
+    def forward(self, x):
+        Z_core = self.core_model(x)[0]
+        Z = F.normalize(Z_core, dim=-1) 
+
+        text_features = self.text_encoder() 
+        text_features = self.text_embedding(text_features)
+        text_features = F.normalize(text_features, dim=-1)
+
+        logits = Z @ text_features.T  
+
+        pred = F.softmax(logits, dim=-1) 
+        return Z_core, pred
+
+class _ExampleModel(nn.Module):
     def __init__(self, encoder: CachedLearnablePromptEncoder, num_classes: int):
         super().__init__()
         self.encoder = encoder  # 集成优化后的编码器
@@ -163,7 +185,7 @@ if __name__ == "__main__":
         fixed_texts=fixed_texts,
         num_prompt_tokens=3
     )
-    main_model = YourMainModel(encoder, num_classes=2)
+    main_model = _ExampleModel(encoder, num_classes=2)
     
     # 查看模型参数（验证prompt_embeds是否在列）
     print("模型参数列表：")

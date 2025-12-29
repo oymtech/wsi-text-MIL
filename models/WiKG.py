@@ -8,7 +8,7 @@ torch.autograd.set_detect_anomaly(True)
 import torch.nn as nn
 import torch.nn.functional as F
 from torch_geometric.nn import global_mean_pool, global_max_pool, GlobalAttention
-from .layers import HazardEmbedding
+from .layers.predict import HazardPredict
 
 class WiKG(nn.Module):
     def __init__(self, config, dropout=0.3):
@@ -42,7 +42,7 @@ class WiKG(nn.Module):
 
         self.norm = nn.LayerNorm(config['hidden_dim'])
 
-        self.fc = HazardEmbedding(config['hidden_dim'], config['output_dim'], config['time_bins'], config['loss'] == 'nll')
+        self.fc = HazardPredict(config['hidden_dim'], config['output_dim'], config['time_bins'], config['loss'] == 'nll')
 
         if config['pool'] == "mean":
             self.readout = global_mean_pool 

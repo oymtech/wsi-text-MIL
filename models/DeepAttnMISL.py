@@ -16,7 +16,7 @@ code link: https://github1s.com/uta-smile/DeepAttnMISL/blob/master/DeepAttnMISL_
 import torch
 import torch.nn as nn
 
-from .layers import HazardEmbedding
+from .layers.predict import HazardPredict
 
 class DeepAttnMISL(nn.Module):
 
@@ -39,11 +39,10 @@ class DeepAttnMISL(nn.Module):
 
         self.cluster_num = config['cluster_num']  
 
-
         if config['loss'] == 'cox':
-            self.output_layer = HazardEmbedding(config['hidden_dims'][1], config['output_dim'], return_S=False)
+            self.output_layer = HazardPredict(config['hidden_dims'][1], config['output_dim'], return_S=False)
         else:
-            self.output_layer = HazardEmbedding(config['hidden_dims'][1], config['time_bins'], return_S=True)
+            self.output_layer = HazardPredict(config['hidden_dims'][1], config['time_bins'], return_S=True)
 
     def masked_softmax(self, x):
         """

@@ -1,9 +1,9 @@
 import torch.nn as nn
 
-from .layers import HazardEmbedding, IncidenceEmbedding
+from .layers.predict import HazardPredict, IncidencePredict
 
 class ReportMLP(nn.Module):
-    def __init__(self, config, text_encoder=None):
+    def __init__(self, config):
         super(ReportMLP, self).__init__()
         layers = []
         in_dim = config['input_dim'] 
@@ -14,11 +14,7 @@ class ReportMLP(nn.Module):
 
         self.mlp = nn.Sequential(*layers)
 
-        self.fc = None
-        if text_encoder is None:
-            self.fc = HazardEmbedding(config['hidden_dims'][1], config['time_bins'])
-        else:
-            self.fc = IncidenceEmbedding(config['hidden_dims'][1], text_encoder)
+        self.fc = HazardPredict(config['hidden_dims'][1], config['time_bins'])
 
     def forward(self, x):
         Z = self.mlp(x)

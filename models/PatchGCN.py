@@ -4,14 +4,12 @@ codelink: https://github1s.com/mahmoodlab/Patch-GCN
 commment: The code is detailed and worth learning.
 '''
 
-
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from torch.nn import LayerNorm, ReLU
 from torch_geometric.nn import GENConv, DeepGCNLayer
-from .layers import HazardEmbedding
-
+from .layers.predict import HazardPredict
 
 class Attn_Net_Gated(nn.Module):
     def __init__(self, L = 1024, D = 256, dropout = False, n_classes = 1):
@@ -67,9 +65,9 @@ class PatchGCN_Surv(torch.nn.Module):
         self.path_rho = nn.Sequential(*[nn.Linear(config['hidden_dim']*4, config['hidden_dim']*4), nn.ReLU()])
 
         if config['loss'] == 'cox':
-            self.classifier = HazardEmbedding(config['hidden_dim']*4, config['output_dim'], return_S=False)
+            self.classifier = HazardPredict(config['hidden_dim']*4, config['output_dim'], return_S=False)
         else:
-            self.classifier = HazardEmbedding(config['hidden_dim']*4, config['time_bins'], return_S=True)
+            self.classifier = HazardPredict(config['hidden_dim']*4, config['time_bins'], return_S=True)
 
     def forward(self,  data):
         x, edge_index = data
