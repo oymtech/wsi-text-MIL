@@ -6,6 +6,7 @@ import numpy as np
 from tqdm import tqdm
 from loss import l1_reg_all, nll_loss, ifmle, sur_emd
 from utils.surv_utils import cox_log_rank, CIndex_lifeline
+from loss import report_proto_loss
 
 def calc_survival_risk(pred_sim, loss):
     # pred_sim: [P', num_cls] \in [-1, 1]
@@ -20,9 +21,9 @@ def calc_survival_risk(pred_sim, loss):
     
     return risk
 
-def train_distill_epoch(model, optimizer, trainloader, loss_type, device):   
+def train_distill_epoch(model, optimizer, trainloader, config, device):   
     model.train()
-    tbar = tqdm(trainloader, desc='\r')
+    tbar = tqdm(trainloader, desc='\r', disable=True)
 
     pred_all = None
     status_all = None
@@ -51,10 +52,10 @@ def train_distill_epoch(model, optimizer, trainloader, loss_type, device):
             loss_surv += nll_loss(h, survtime, status)
 
         l1_reg = l1_reg_all(model) 
-        loss = loss_surv + 1e-5 * l1_reg + loss_distill
+        loss = loss_surv + config['training']['l1_reg_weight'] * l1_reg + loss_distill
         loss_all.append(loss.data.item())
 
-        risk = calc_survival_risk(hazards[0], loss_type)
+        risk = calc_survival_risk(hazards[0], config['model']['loss'])
 
         pred_all = torch.cat([pred_all, risk]) if pred_all is not None else risk
         status_all = torch.cat([status_all, status]) if status_all is not None else status
@@ -71,9 +72,11 @@ def train_distill_epoch(model, optimizer, trainloader, loss_type, device):
     print('[Training]\t loss (nn):{:.4f}'.format(np.mean(loss_all)),
                 'c_index: {:.4f}, p-value: {:.3e}'.format(c_index, pvalue_pred))
 
-def train_epoch(model, optimizer, trainloader, loss_type, device):   
+    return c_index
+
+def train_epoch(model, optimizer, trainloader, config, device):   
     model.train()
-    tbar = tqdm(trainloader, desc='\r')
+    tbar = tqdm(trainloader, desc='\r', disable=True)
 
     pred_all = None
     status_all = None
@@ -89,20 +92,32 @@ def train_epoch(model, optimizer, trainloader, loss_type, device):
         survtime = survtime.to(device)
         status = status.to(device)
 
-        hazards = model(img) 
+        output = model(img)
+        if isinstance(output, tuple) and len(output) == 2 and isinstance(output[1], dict):
+            hazards, info = output
+        else:
+            hazards = output
+            info = None
 
-        if loss_type == 'nll': 
+        if config['model']['loss'] == 'nll': 
             loss_surv = nll_loss(hazards, survtime, status)
-        elif loss_type == 'ifmle':
+        elif config['model']['loss'] == 'ifmle':
             loss_surv = ifmle(hazards, survtime, status) + sur_emd(hazards, survtime, status)
         else:
-            raise NotImplementedError(f"Loss function '{loss_type}' is not implemented.")
+            raise NotImplementedError(f"Loss function '{config['model']['loss']}' is not implemented.")
+        
+        if info is not None:
+            loss_proto_total, proto_log = report_proto_loss(info, model, config['model'])
+            # loss_report_surv = nll_loss(info['report_hazard'], survtime, status)
+        else:
+            loss_proto_total = torch.tensor(0.0, device=device)
 
         l1_reg = l1_reg_all(model) 
-        loss = loss_surv + 1e-5 * l1_reg
+        # loss = loss_surv + config['training']['l1_reg_weight'] * l1_reg + loss_proto_total + config['model']['report_surv_weight'] * loss_report_surv
+        loss = loss_surv + config['training']['l1_reg_weight'] * l1_reg + loss_proto_total
         loss_all.append(loss.data.item())
 
-        risk = calc_survival_risk(hazards, loss_type)
+        risk = calc_survival_risk(hazards, config['model']['loss'])
 
         pred_all = torch.cat([pred_all, risk]) if pred_all is not None else risk
         status_all = torch.cat([status_all, status]) if status_all is not None else status
@@ -111,6 +126,12 @@ def train_epoch(model, optimizer, trainloader, loss_type, device):
         loss.backward()
 
         optimizer.step()
+        if info is not None and "z_sem" in info and "report_emb" in info:
+            if hasattr(model, "update_proto_queue"):
+                model.update_proto_queue(
+                    info["z_sem"],
+                    info["report_emb"]
+                )
         optimizer.zero_grad()
 
     pvalue_pred = cox_log_rank(pred_all, status_all, survtime_all)
@@ -118,25 +139,47 @@ def train_epoch(model, optimizer, trainloader, loss_type, device):
 
     print('[Training]\t loss (nn):{:.4f}'.format(np.mean(loss_all)),
                 'c_index: {:.4f}, p-value: {:.3e}'.format(c_index, pvalue_pred))
+    
+    return c_index
 
 
-def prediction(model, queryloader, loss_type, device):
-
+def prediction(model, queryloader, loss_type, device, config=None):
+    """
+    Evaluate model on validation/test set
+    
+    Returns:
+        tuple: (loss, c_index) if config is provided, else c_index only
+    """
     model.eval()
 
     risk_all, survtime_all, status_all = [], [], []
+    loss_all = []
 
     with torch.no_grad():
         for sampled_batch in queryloader:
            
-            X, (survtime, _,status) = sampled_batch 
+            X, (survtime, bins,status) = sampled_batch 
 
             img = [x.to(device) for x in X]  if isinstance(X, list) else X.to(device)
             survtime = survtime.to(device)
             status = status.to(device)
-            
-            pred = model(img, is_training=False)
+            bins = bins.to(device)
+            result = model(img, is_training=False)
+            pred = result if isinstance(result, torch.Tensor) else result[0]
             risk_pred = calc_survival_risk(pred, loss_type)
+
+            # Calculate loss if config is provided
+            if config is not None:
+                if loss_type == 'nll': 
+                    loss_surv = nll_loss(pred, bins, status)
+                    l1_reg = l1_reg_all(model) 
+                    loss = loss_surv + config['training']['l1_reg_weight'] * l1_reg
+                    loss_all.append(loss.data.item())
+                elif loss_type == 'ifmle':
+                    loss_surv = ifmle(pred, bins, status) + sur_emd(pred, bins, status)
+                    l1_reg = l1_reg_all(model) 
+                    loss = loss_surv + config['training']['l1_reg_weight'] * l1_reg
+                    loss_all.append(loss.data.item())
 
             risk_all.append(risk_pred)
             survtime_all.append(survtime)
@@ -148,60 +191,8 @@ def prediction(model, queryloader, loss_type, device):
 
     c_index = CIndex_lifeline(risk_all, survtime_all, status_all)
 
-    return c_index
-
-def get_best_weight(model, model_dir, fold, test_loader, loss_fn, device):
-    # 1. 匹配当前fold的权重文件（格式：fold_epoch.pth，如 0_3.pth 表示fold=0，epoch=3）
-    weight_pattern = re.compile(rf'^{fold}_(\d+)\.pth$')  # 精准匹配文件名格式
-    candidate_weights = []  # 存储 (epoch, 权重路径) 列表
-    
-    # 遍历文件夹，筛选符合条件的权重文件
-    for filename in os.listdir(model_dir):
-        match = weight_pattern.match(filename)
-        if match:
-            epoch = int(match.group(1))
-            weight_path = os.path.join(model_dir, filename)
-            candidate_weights.append((epoch, weight_path))
-    
-    # 检查是否找到权重文件
-    if not candidate_weights:
-        raise FileNotFoundError(
-            f"在目录 {model_dir} 中，未找到 {fold}_epoch.pth 格式的权重文件\n"
-            f"请确认权重文件命名是否正确（例：fold=0 对应 0_0.pth、0_10.pth 等）"
-        )
-    
-    # 2. 遍历所有候选权重，计算每个的test_ci
-    best_test_ci = -float('inf')
-    best_weight_info = None  # 存储 (最佳epoch, 最佳权重路径)
-    
-    print(f"\n找到 fold={fold} 的 {len(candidate_weights)} 个权重文件，开始计算test_ci...")
-    for epoch, weight_path in candidate_weights:
-        # 加载当前权重
-        model.load_state_dict(torch.load(weight_path, map_location=device), strict=False)
-        model.to(device)
-        model.eval()  # 切换到评估模式（禁用Dropout/BatchNorm）
-        
-        # 计算当前权重的test_ci
-        current_test_ci = prediction(model, test_loader, loss_fn, device)
-        print(f"epoch={epoch:2d} | 权重文件：{os.path.basename(weight_path)} | test_ci={current_test_ci:.4f}")
-        
-        # 更新最佳权重（保留test_ci最大的）
-        if current_test_ci > best_test_ci:
-            best_test_ci = current_test_ci
-            best_weight_info = (epoch, weight_path)
-    
-    # 3. 加载最终的最佳权重
-    best_epoch, best_weight_path = best_weight_info
-    model.load_state_dict(torch.load(best_weight_path, map_location=device), strict=False)
-    model.to(device)
-    model.eval()
-    
-    # 输出结果汇总
-    print("-" * 50)
-    print(f"最佳权重选择结果：")
-    print(f"fold={fold} | 最佳epoch={best_epoch} | 最大test_ci={best_test_ci:.4f}")
-    print(f"权重路径：{best_weight_path}")
-    print("-" * 50)
-    
-    return model, best_test_ci
-
+    # Return both loss and c_index if config is provided
+    if config is not None and len(loss_all) > 0:
+        return np.mean(loss_all), c_index
+    else:
+        return c_index

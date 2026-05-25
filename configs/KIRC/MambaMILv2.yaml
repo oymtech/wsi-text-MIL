@@ -1,13 +1,13 @@
 model:
-  name: PatchCaptionMaLate2
+  name: MambaMILv2 
 
   input_dim: 512 
   hidden_dims: [256, 64] 
-
   output_dim: 1
   time_bins: 4
 
   loss: nll 
+  # loss: ifmle
 
   act: relu 
   dropout: 0.2
@@ -19,16 +19,20 @@ model:
   bimamba_type: v2
   nslices: 4
 
+  num_prompt_tokens: 3 
+
 training:
   batch_size: 1
   epoch: 150 
   lr: 0.0001 
   fold: 5
+  save_model: True 
   warmup: 5
   patience: 25 
   start_epoch: 0 
-  verbose: False
-  save_model: True 
+  verbose: True 
+  early_stop_monitor: c_index
+  l1_reg_weight: 1e-05
 
 data:
-  adaptor: patch_text 
+  adaptor: patch

@@ -185,4 +185,236 @@ def sur_emd(y_hat, t, e, cur_logit_scale=10.0):
 
     return loss
 
+import torch.nn.functional as F
+import math
 
+def queue_contrastive_loss(info, model, config):
+    """
+    支持 batch_size = 1 的 z_pc-report 对比学习。
+
+    当前 batch 是正样本；
+    queue 里的历史样本是负样本。
+    """
+
+    z = info["z_sem"]
+    r = info["report_emb"]
+
+    z = F.normalize(z, dim=-1)
+    r = F.normalize(r, dim=-1)
+
+    queue_len = int(model.queue_len.item())
+    min_len = config['proto_queue_min_len']
+
+    # queue 还没积累足够负样本时，不启用 contrastive loss
+    if queue_len < min_len:
+        return z.new_tensor(0.0)
+
+    z_neg = model.z_queue[:queue_len].detach()
+    r_neg = model.r_queue[:queue_len].detach()
+
+    logit_scale = model.logit_scale.exp().clamp(max=100)
+
+    # ---------------------------------------------------
+    # z -> report
+    # keys = 当前 report 正样本 + queue report 负样本
+    # ---------------------------------------------------
+    r_keys = torch.cat([r, r_neg], dim=0)  # [B + Q, D]
+    logits_zr = logit_scale * (z @ r_keys.t())  # [B, B + Q]
+
+    labels = torch.arange(z.shape[0], device=z.device)
+
+    loss_zr = F.cross_entropy(logits_zr, labels)
+
+    # ---------------------------------------------------
+    # report -> z
+    # keys = 当前 z 正样本 + queue z 负样本
+    # ---------------------------------------------------
+    z_keys = torch.cat([z, z_neg], dim=0)
+    logits_rz = logit_scale * (r @ z_keys.t())
+
+    loss_rz = F.cross_entropy(logits_rz, labels)
+
+    loss = 0.5 * (loss_zr + loss_rz)
+
+    return loss
+def soft_queue_contrastive_loss(info, model, config):
+    """
+    Soft contrastive loss for batch_size=1.
+
+    当前样本是强正样本；
+    queue 中 report 相似的样本是弱正样本；
+    report 不相似的样本才是负样本。
+    """
+
+    eps = 1e-8
+
+    z = info["z_sem"]          # [B, D]
+    r = info["report_emb"]     # [B, D]
+
+    z = F.normalize(z, dim=-1)
+    r = F.normalize(r, dim=-1)
+
+    queue_len = int(model.queue_len.item())
+    min_len = config["proto_queue_min_len"]
+
+    if queue_len < min_len:
+        return z.new_tensor(0.0)
+
+    z_neg = model.z_queue[:queue_len].detach()  # [Q, D]
+    r_neg = model.r_queue[:queue_len].detach()  # [Q, D]
+
+    logit_scale = model.logit_scale.exp().clamp(max=100)
+
+    soft_tau = config["soft_contrast_tau"]
+    pos_weight = config["soft_pos_weight"]
+    sim_threshold = config["soft_sim_threshold"]
+
+    # ---------------------------------------------------
+    # 1. 根据 report-report 相似度构造 soft target
+    # ---------------------------------------------------
+    with torch.no_grad():
+        # 当前 report 和 queue reports 的相似度
+        # [B, Q]
+        rr_sim = r @ r_neg.t()
+
+        # 只保留相似度较高的 queue 样本作为弱正样本
+        rr_sim = torch.where(
+            rr_sim > sim_threshold,
+            rr_sim,
+            torch.full_like(rr_sim, -1e4)
+        )
+
+        weak_pos = torch.softmax(rr_sim / soft_tau, dim=-1)  # [B, Q]
+
+        # 如果没有任何相似样本，softmax 可能退化，这里做保护
+        valid = (rr_sim > -1e3).float()
+        has_weak_pos = valid.sum(dim=-1, keepdim=True) > 0
+
+        weak_pos = torch.where(
+            has_weak_pos,
+            weak_pos,
+            torch.zeros_like(weak_pos)
+        )
+
+        # target: [current positive, queue weak positives]
+        # 第一个位置是当前病例自己的 report，权重最大
+        target_zr = torch.cat(
+            [
+                torch.ones(z.size(0), 1, device=z.device) * pos_weight,
+                weak_pos * (1.0 - pos_weight)
+            ],
+            dim=1
+        )
+
+        # 归一化，防止数值问题
+        target_zr = target_zr / (target_zr.sum(dim=1, keepdim=True) + eps)
+
+    # ---------------------------------------------------
+    # 2. z -> report soft contrastive
+    # ---------------------------------------------------
+    r_keys = torch.cat([r, r_neg], dim=0)  # [B + Q, D]
+    logits_zr = logit_scale * (z @ r_keys.t())  # [B, B + Q]
+
+    log_prob_zr = F.log_softmax(logits_zr, dim=-1)
+    loss_zr = -(target_zr * log_prob_zr).sum(dim=-1).mean()
+
+    # ---------------------------------------------------
+    # 3. report -> z soft contrastive
+    #    用同样的 report 相似性决定哪些 z_queue 是弱正样本
+    # ---------------------------------------------------
+    with torch.no_grad():
+        target_rz = target_zr.clone()
+
+    z_keys = torch.cat([z, z_neg], dim=0)
+    logits_rz = logit_scale * (r @ z_keys.t())
+
+    log_prob_rz = F.log_softmax(logits_rz, dim=-1)
+    loss_rz = -(target_rz * log_prob_rz).sum(dim=-1).mean()
+
+    loss = 0.5 * (loss_zr + loss_rz)
+
+    return loss
+def report_proto_loss(info, model, config):
+    """
+    Report-derived prototype semantic regularization.
+
+    Required in info:
+        q_z: [B, K], patch-caption prototype assignment
+        q_r: [B, K], report prototype assignment
+
+    Optional in info:
+        z_sem:      [B, D], patch-caption semantic feature
+        report_emb: [B, D], report semantic feature
+    """
+
+    eps = 1e-8
+
+    # ✅ 修复：从 config 读取原型相关参数（符合配置管理规范）
+    proto_weight = config.get('proto_weight', 0.05)
+    div_weight = config.get('proto_div_weight', 0.01)
+    contrast_weight = config.get('proto_contrast_weight', 0.0)
+    use_confidence = config.get('proto_confidence', True)
+
+    q_z = info["q_z"]
+    q_r = info["q_r"]
+
+    # ---------------------------------------------------
+    # 1. Prototype assignment alignment
+    #    让 patch-caption 的 prototype 分布接近 report 的 prototype 分布
+    # ---------------------------------------------------
+    loss_proto_each = F.kl_div(
+        torch.log(q_z + eps),
+        q_r.detach(),
+        reduction='none'
+    ).sum(dim=-1)  # [B]
+
+    if use_confidence:
+        # report prototype 分布越尖锐，说明 report 语义越明确
+        # confidence 越高
+        K = q_r.shape[-1]
+        entropy = -(q_r * torch.log(q_r + eps)).sum(dim=-1)  # [B]
+        confidence = 1.0 - entropy / math.log(K)
+        confidence = confidence.detach()
+
+        loss_proto = (confidence * loss_proto_each).mean()
+    else:
+        loss_proto = loss_proto_each.mean()
+
+    loss = proto_weight * loss_proto
+
+    loss_dict = {
+        "loss_proto": loss_proto.detach().item()
+    }
+
+    # ---------------------------------------------------
+    # 2. Prototype diversity loss
+    #    防止所有 prototype 坍缩成同一个向量
+    # ---------------------------------------------------
+    if div_weight > 0 and hasattr(model, "report_prototypes"):
+        proto = F.normalize(model.report_prototypes, dim=-1)  # [K, D]
+        sim = proto @ proto.t()  # [K, K]
+
+        eye = torch.eye(sim.size(0), device=sim.device)
+        loss_div = ((sim - eye) ** 2).mean()
+
+        loss = loss + div_weight * loss_div
+        loss_dict["loss_div"] = loss_div.detach().item()
+
+    # ---------------------------------------------------
+    # 3. Optional contrastive loss
+    #    batch size > 1 时才有意义
+    # ---------------------------------------------------
+    if (
+        contrast_weight > 0
+        and "z_sem" in info
+        and "report_emb" in info
+        and hasattr(model, "z_queue")
+        and hasattr(model, "r_queue")
+    ):
+        # loss_contrast = queue_contrastive_loss(info, model, config)
+        loss_contrast = soft_queue_contrastive_loss(info, model, config)
+
+        loss = loss + contrast_weight * loss_contrast
+        loss_dict["loss_contrast"] = loss_contrast.detach().item()
+
+    return loss, loss_dict

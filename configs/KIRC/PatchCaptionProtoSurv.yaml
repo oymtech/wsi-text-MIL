@@ -1,5 +1,5 @@
 model:
-  name: PatchCaptionGuided 
+  name: PatchCaptionProtoSurv
 
   input_dim: 512 
   hidden_dims: [256, 64] 
@@ -21,17 +21,30 @@ model:
   bimamba_type: v2
   nslices: 4
 
-  distill: True
+  dropout1: 0
+  dropout2: 0.3
+
+  proto_weight: 0.05 
+  proto_div_weight: 0.005
+  proto_contrast_tau: 0.2
+  proto_queue_min_len: 8
+  proto_confidence: true
+  proto_scale: 1.0
+
+  proto_contrast_weight: 0
+  soft_contrast_tau: 0.1
+  soft_pos_weight: 0.8
+  soft_sim_threshold: 0.5
 
 training:
-  batch_size: 1
+  batch_size: 1 
   epoch: 150 
   lr: 0.0001 
   fold: 5
   warmup: 5
   patience: 25 
   start_epoch: 0 
-  verbose: False
+  verbose: True 
   save_model: True 
 
 data:

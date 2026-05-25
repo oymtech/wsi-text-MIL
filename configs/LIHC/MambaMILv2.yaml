@@ -1,0 +1,37 @@
+model:
+  name: MambaMILv2 
+
+  input_dim: 512 
+  hidden_dims: [256, 64] 
+  output_dim: 1
+  time_bins: 4
+
+  loss: nll 
+  # loss: ifmle
+
+  act: relu 
+  dropout: 0.4 # 0.2 ~ 0.4
+  dstate: 16 
+  dconv: 4
+  expand: 2
+  layer: 2
+
+  bimamba_type: v2
+  nslices: 4
+
+  num_prompt_tokens: 3 
+
+training:
+  batch_size: 1
+  epoch: 150 
+  lr: 0.0001 
+  fold: 5
+  save_model: True 
+  warmup: 0
+  patience: 25 
+  start_epoch: 0 
+  verbose: True 
+  early_stop_monitor: 'loss'
+
+data:
+  adaptor: patch

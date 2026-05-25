@@ -8,13 +8,13 @@ from sklearn.model_selection import KFold
 
 from dataclasses import dataclass
 from typing import Union
+import os
 
 Tensor = torch.Tensor
 
-
 # Save the split results of 5-fold cross-validation
-def save_kfold_indices(dataset, fold):
-    kf = KFold(n_splits=fold, shuffle=True)
+def save_kfold_indices(dataset, fold, seed=42):
+    kf = KFold(n_splits=fold, shuffle=True, random_state=seed)
     splits = list(kf.split(range(len(dataset))))
     return splits
 
@@ -24,12 +24,14 @@ def save_kfold_indices(dataset, fold):
 #     train_data = Subset(dataset, train_indices)
 #     val_data = Subset(dataset, val_indices)
 #     return train_data, val_data
-def load_kfold_data(dataset, splits, fold, val_ratio=0.2):
+def load_kfold_data(dataset, splits, fold, val_ratio=0.2, seed=42):
     train_indices, test_indices = splits[fold]
 
     train_size = int(len(train_indices) * (1 - val_ratio))
     val_size = len(train_indices) - train_size
-    train_indices, val_indices= random_split(train_indices, [train_size, val_size])
+    # 固定 random_split 的种子
+    gen = torch.Generator().manual_seed(seed)
+    train_indices, val_indices = random_split(train_indices, [train_size, val_size], generator=gen)
 
     train_data = Subset(dataset, train_indices)
     val_data = Subset(dataset, val_indices)
@@ -45,9 +47,12 @@ def load_kfold_data(dataset, splits, fold, val_ratio=0.2):
 #     return train_loader, val_loader
 
 # Create data loaders for training and validation datasets 
-def create_data_loaders(train_data, val_data, test_data, batch_size):
+def create_data_loaders(train_data, val_data, test_data, batch_size, seed=42):
     num = 4
-    train_loader = DataLoader(train_data, batch_size=batch_size, shuffle=True, num_workers=num)
+    # 固定 DataLoader 的 shuffle 种子
+    generator = torch.Generator().manual_seed(seed)
+    train_loader = DataLoader(train_data, batch_size=batch_size, shuffle=True, 
+                               num_workers=num, generator=generator)
     val_loader = DataLoader(val_data, batch_size=batch_size, shuffle=False, num_workers=num)
     test_data = DataLoader(test_data, batch_size=batch_size, shuffle=False, num_workers=num)
     return train_loader, val_loader, test_data
@@ -107,6 +112,8 @@ class MIL_dataset(Dataset):
         return imgs, captions
     
     def __load_reports(self, path, ids):
+        if not os.path.exists(path):
+            return np.nan
         reports = []
         for i in ids:
             report_path = path + f'{i}.pt'
@@ -146,7 +153,7 @@ class MIL_dataset(Dataset):
 
         img = self.imgs[idx]
         caption = self.captions[idx]
-        report = self.reports[idx]
+        report = self.reports[idx] if self.reports is not np.nan else torch.zeros(768)
 
         data = self.__transform(img), self.__transform(caption), self.__transform(report), time, time_bin, status
 

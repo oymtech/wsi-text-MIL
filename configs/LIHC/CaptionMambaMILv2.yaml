@@ -1,16 +1,15 @@
 model:
-  name: PatchCaptionAssist 
+  name: CaptionMambaMILv2 
 
   input_dim: 512 
   hidden_dims: [256, 64] 
-
   output_dim: 1
   time_bins: 4
 
   loss: nll 
 
   act: relu 
-  dropout: 0.2
+  dropout: 0 # 0.6 to 0
   dstate: 16 
   dconv: 4
   expand: 2
@@ -19,17 +18,17 @@ model:
   bimamba_type: v2
   nslices: 4
 
-
 training:
   batch_size: 1
   epoch: 150 
   lr: 0.0001 
   fold: 5
   save_model: True 
-  warmup: 5
+  warmup: 0
   patience: 25 
   start_epoch: 0 
-  verbose: False
+  verbose: True 
+  train_cid_thres: 0.6
 
 data:
-  adaptor: patch_text 
+  adaptor: text 

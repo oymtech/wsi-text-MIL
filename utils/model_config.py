@@ -5,8 +5,8 @@ from models.ABMIL import ABMIL
 from models.Mamba import MambaMIL
 from models.RRTMIL import RRTMIL 
 
-def load_model_config(model_name):
-    path = 'configs/' + model_name + '.yaml'
+def load_model_config(cancer, model_name):
+    path = './configs/'+ cancer + "/"+model_name + '.yaml'
     with open(path, 'r') as f:
         config = yaml.safe_load(f)
     return config
@@ -20,27 +20,17 @@ def get_model_class(model_name):
         'RRTMIL': RRTMIL.RRT,
         'WiKG': WiKG.WiKG,
         'S4MIL': S4MIL.S4Model,  
-        'MambaMIL': MambaMIL.MambaMIL,
+
         'MambaMILv2': MambaMIL.MambaMIL,
-        'MambaMILv3': MambaMIL.MambaMIL,
 
         'CaptionABMIL': ABMIL.ABMIL,
         'CaptionMambaMILv2': MambaMIL.MambaMIL,
 
-        'PatchCaptionMaLate2': PatchCaption.PatchCaptionMaLate2,
-        'PatchCaptionAssist': PatchCaption.PatchCaptionAssist,
-
         'ReportMLP': ReportMLP.ReportMLP,
-        'ReportABMIL': ABMIL.ABMIL, 
 
-        'PatchReport': PatchReport.PatchReport,
-        'PatchReportAssist': PatchReport.PatchReportAssist,
-        'PatchReportAssist2': PatchReport.PatchReportAssist2,
-        'PatchReportAssist3': PatchReport.PatchReportAssist3,
-
-        'CaptionReportAssist': PatchReport.PatchReportAssist3,
-
+        'PatchCaption': PatchCaption.PatchCaptionGuided,
         'PatchCaptionGuided': PatchCaption.PatchCaptionGuided,
+        'PatchCaptionProtoSurv': PatchCaption.PatchCaptionProtoSurv,
     }
 
     model_class = model_map.get(model_name)

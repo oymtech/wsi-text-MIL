@@ -39,7 +39,8 @@ class GateCrossV2(nn.Module):
                             nn.GELU(),
                             nn.Linear(widen*d, d))
         self.gate     = nn.Linear(d*2, d)          # 输出 0~1
-        self.bn       = nn.BatchNorm1d(d)          # 训练完合并
+        # self.bn       = nn.BatchNorm1d(d)          # 训练完合并
+        self.bn = nn.LayerNorm(d)
 
         # 初始化：门初始 0.1，deep 分支小方差
         nn.init.zeros_(self.gate.bias); nn.init.normal_(self.gate.weight, std=0.02)
@@ -53,9 +54,9 @@ class GateCrossV2(nn.Module):
 
         fused = torch.cat([q, attn], dim=-1)          # [B,M,2D]
         deep  = self.deep(fused)                      # [B,M,D]
-        deep  = self.bn(deep.transpose(1,2)).transpose(1,2)  # BN 在特征维
+        deep  = self.bn(deep)  # BN 在特征维
 
-        g = torch.sigmoid(self.gate(fused))
+        g = torch.sigmoid(self.gate(fused)) + 1e-6
 
         return q + g * deep                           # 恒等捷径 + 深度门
 

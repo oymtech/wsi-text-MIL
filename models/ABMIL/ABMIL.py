@@ -46,7 +46,7 @@ class ABMIL(nn.Module):
         Z = self._aggregate(x)
         return Z
 
-    def forward(self, x):
+    def forward(self, x, **kwargs):
         Z = self.get_aggregated_features(x)
 
         return self.fc(Z) 

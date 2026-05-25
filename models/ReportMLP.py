@@ -1,6 +1,6 @@
 import torch.nn as nn
 
-from .layers.predict import HazardPredict, IncidencePredict
+from .layers.predict import HazardPredict
 
 class ReportMLP(nn.Module):
     def __init__(self, config):
@@ -16,7 +16,7 @@ class ReportMLP(nn.Module):
 
         self.fc = HazardPredict(config['hidden_dims'][1], config['time_bins'])
 
-    def forward(self, x):
+    def forward(self, x, **kwargs):
         Z = self.mlp(x)
         Z = Z.squeeze(1)
         return self.fc(Z) 
