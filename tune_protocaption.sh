@@ -5,14 +5,13 @@
 MODEL="PatchCaptionProtoSurv"
 
 # 癌症类型（可多选）
-CANCERS=("LUAD" "LUSC")
-
+CANCERS=("KIRC" "LUAD" "LUSC" "LIHC")
 # 要搜索的参数组合
 # 格式: PARAM1_VALUES=("val1" "val2" ...) PARAM2_VALUES=("val1" "val2" ...)
 # 空数组表示使用YAML中的默认值，0是有效参数值
-PROTO_WEIGHT_VALUES=(0.001 0.01)
-PROTO_CONTRAST_WEIGHT_VALUES=()
-PROTO_SCALE_VALUES=(0 0.5)
+PROTO_WEIGHT_VALUES=()
+PROTO_CONTRAST_WEIGHT_VALUES=(0.001 0.005 0.01)
+PROTO_SCALE_VALUES=()
 
 # 日志输出目录
 LOG_DIR="./tuning_logs2"

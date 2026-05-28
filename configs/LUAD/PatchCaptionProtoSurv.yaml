@@ -24,19 +24,19 @@ model:
   dropout1: 0 
   dropout2: 0.3
 
-  proto_weight: 0.01
+  proto_weight: 0.001
   proto_div_weight: 0.005
   # proto_contrast_weight: 0 
   proto_contrast_tau: 0.2
   proto_queue_min_len: 8
   proto_confidence: true
 
-  proto_contrast_weight: 0 
+  proto_contrast_weight:  0.001
   soft_contrast_tau: 0.1
   soft_pos_weight: 0.8
   soft_sim_threshold: 0.5
   
-  proto_scale: 1.0
+  proto_scale: 1 
 
 training:
   batch_size: 1

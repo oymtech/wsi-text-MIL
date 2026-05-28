@@ -249,7 +249,7 @@ def soft_queue_contrastive_loss(info, model, config):
     eps = 1e-8
 
     z = info["z_sem"]          # [B, D]
-    r = info["report_emb"]     # [B, D]
+    r = info["report_emb"].squeeze(1)     # [B, D]
 
     z = F.normalize(z, dim=-1)
     r = F.normalize(r, dim=-1)

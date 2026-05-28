@@ -31,7 +31,7 @@ model:
   proto_confidence: true
   proto_scale: 1.0
 
-  proto_contrast_weight: 0
+  proto_contrast_weight: 0.001 
   soft_contrast_tau: 0.1
   soft_pos_weight: 0.8
   soft_sim_threshold: 0.5

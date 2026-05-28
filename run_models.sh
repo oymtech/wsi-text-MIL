@@ -5,9 +5,9 @@
 # MODELS=("MambaMILv2" "CaptionMambaMILv2" "PatchCaption" "PatchCaptionGuided" "ReportMLP")
 MODELS=("PatchCaptionProtoSurv")
 # 癌症类型（可多选！！！）
-CANCERS=("KIRC" "LIHC" "LUSC" "LUAD")  #  "LIHC" "LUSC" "LUAD" 
+CANCERS=("LUAD" "LUAD" "LUAD" "LUAD" "LUAD" "LUAD")  #  "LIHC" "LUSC" "LUAD" 
 # 日志输出目录
-LOG_DIR="./tuning_logs"
+LOG_DIR="./tuning_logs2"
 # 最大GPU索引（0~6共7张卡）
 MAX_GPU=7
 # 每次使用1个GPU

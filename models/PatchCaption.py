@@ -227,33 +227,15 @@ class PatchCaptionProtoSurv(nn.Module):
 
         logits_r, q_r = self._proto_assign(report_emb)
 
-        # Update prototype queue if needed
-        self.update_proto_queue(z_sem, report_emb)
-
-        current_queue_len = int(self.queue_len.item())
-        if current_queue_len > 0:
-            info_dict = {
-                "z_pc": z_pc,
-                "z_sem": z_sem,
-                "report_emb": report_emb,
-                "logits_z": logits_z,
-                "logits_r": logits_r,
-                "q_z": q_z,
-                "q_r": q_r,
-                "memory": memory,
-                "z_queue": self.z_queue[:current_queue_len],
-                "r_queue": self.r_queue[:current_queue_len]
-            }
-        else:
-            info_dict = {
-                "z_pc": z_pc,
-                "z_sem": z_sem,
-                "report_emb": report_emb,
-                "logits_z": logits_z,
-                "logits_r": logits_r,
-                "q_z": q_z,
-                "q_r": q_r,
-                "memory": memory
-            }
+        info_dict = {
+            "z_pc": z_pc,
+            "z_sem": z_sem,
+            "report_emb": report_emb,
+            "logits_z": logits_z,
+            "logits_r": logits_r,
+            "q_z": q_z,
+            "q_r": q_r,
+            "memory": memory
+        }
 
         return hazard, info_dict
