@@ -5,13 +5,13 @@
 MODEL="PatchCaptionProtoSurv"
 
 # 癌症类型（可多选）
-CANCERS=("KIRC" "LUAD" "LUSC" "LIHC")
+CANCERS=("LUAD")
 
 # 要搜索的参数组合
 # 空数组表示使用 YAML 中的默认值
 # 注意：0 是有效参数值，不要用空字符串表示 0
-PROTO_WEIGHT_VALUES=()
-PROTO_CONTRAST_WEIGHT_VALUES=(0.001 0.005 0.01)
+PROTO_WEIGHT_VALUES=(0.0005)
+PROTO_CONTRAST_WEIGHT_VALUES=(0.0001 0.001)
 PROTO_SCALE_VALUES=()
 
 # 日志输出目录
