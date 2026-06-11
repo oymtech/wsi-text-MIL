@@ -8,6 +8,21 @@ from loss import l1_reg_all, nll_loss, ifmle, sur_emd
 from utils.surv_utils import cox_log_rank, CIndex_lifeline
 from loss import report_proto_loss
 
+def unpack_model_output(output):
+    if isinstance(output, tuple):
+        if len(output) == 2 and isinstance(output[1], dict):
+            return output[0], output[1]
+        return output[0], None
+    return output, None
+
+def call_model(model, x, is_training=True):
+    try:
+        return model(x, is_training=is_training)
+    except TypeError as exc:
+        if "is_training" not in str(exc):
+            raise
+        return model(x)
+
 def calc_survival_risk(pred_sim, loss):
     # pred_sim: [P', num_cls] \in [-1, 1]
     if loss == 'nll':
@@ -92,12 +107,8 @@ def train_epoch(model, optimizer, trainloader, config, device):
         survtime = survtime.to(device)
         status = status.to(device)
 
-        output = model(img)
-        if isinstance(output, tuple) and len(output) == 2 and isinstance(output[1], dict):
-            hazards, info = output
-        else:
-            hazards = output
-            info = None
+        output = call_model(model, img, is_training=True)
+        hazards, info = unpack_model_output(output)
 
         if config['model']['loss'] == 'nll': 
             loss_surv = nll_loss(hazards, survtime, status)
@@ -164,8 +175,8 @@ def prediction(model, queryloader, loss_type, device, config=None):
             survtime = survtime.to(device)
             status = status.to(device)
             bins = bins.to(device)
-            result = model(img, is_training=False)
-            pred = result if isinstance(result, torch.Tensor) else result[0]
+            result = call_model(model, img, is_training=False)
+            pred, _ = unpack_model_output(result)
             risk_pred = calc_survival_risk(pred, loss_type)
 
             # Calculate loss if config is provided

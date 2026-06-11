@@ -3,12 +3,25 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 class HazardPredict(nn.Module):
-    def __init__(self, input_dim, time_bins):
+    def __init__(self, input_dim, *args, return_S=False):
         super(HazardPredict, self).__init__()
+        if len(args) == 1:
+            time_bins = args[0]
+        elif len(args) >= 2:
+            time_bins = args[1]
+            if len(args) >= 3:
+                return_S = args[2]
+        else:
+            raise TypeError("HazardPredict requires a time_bins argument")
+
+        self.return_S = return_S
         self.linear = nn.Sequential(nn.Linear(input_dim, time_bins), nn.Sigmoid())
 
     def forward(self, x):
         hazard = self.linear(x)
+        if self.return_S:
+            S = torch.cumprod(1 - hazard, dim=1)
+            return hazard, S
         return hazard
 
 
@@ -29,4 +42,3 @@ class IncidencePredict(nn.Module):
 
         pred = F.softmax(logits, dim=-1) 
         return pred
-

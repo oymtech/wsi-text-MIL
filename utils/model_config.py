@@ -1,6 +1,6 @@
 import yaml
 
-from models import DeepAttnMISL, ReportMLP, TransMIL, PatchGCN, WiKG,  PatchCaption, S4MIL, PatchReport
+from models import DeepAttnMISL, ReportMLP, TransMIL, PatchGCN, WiKG,  PatchCaption, S4MIL, PatchReport, PatchMILBaselines, ExternalMILBaselines
 from models.ABMIL import ABMIL
 from models.Mamba import MambaMIL
 from models.RRTMIL import RRTMIL 
@@ -20,6 +20,14 @@ def get_model_class(model_name):
         'RRTMIL': RRTMIL.RRT,
         'WiKG': WiKG.WiKG,
         'S4MIL': S4MIL.S4Model,  
+        'MeanMIL': PatchMILBaselines.MeanMIL,
+        'MaxMIL': PatchMILBaselines.MaxMIL,
+        'GatedABMIL': PatchMILBaselines.GatedABMIL,
+        'DSMILSurv': PatchMILBaselines.DSMILSurv,
+        'LinMILSurv': ExternalMILBaselines.LinMILSurv,
+        'MoMILSurv': ExternalMILBaselines.MoMILSurv,
+        'PTCMILSurv': ExternalMILBaselines.PTCMILSurv,
+        'ASMILSurv': ExternalMILBaselines.ASMILSurv,
 
         'MambaMILv2': MambaMIL.MambaMIL,
 
