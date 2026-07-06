@@ -1,0 +1,24 @@
+model:
+  name: NNMILSurv
+  input_dim: 512
+  hidden_dims: [256, 64]
+  output_dim: 1
+  time_bins: 4
+  loss: nll
+  dropout: 0.2
+  num_neighbors: 16
+  num_prototypes: 32
+
+training:
+  batch_size: 1
+  epoch: 150
+  lr: 0.0001
+  fold: 5
+  save_model: False
+  warmup: 5
+  patience: 25
+  start_epoch: 0
+  verbose: True
+
+data:
+  adaptor: patch

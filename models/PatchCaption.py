@@ -22,6 +22,7 @@ class PatchCaptionGuided(nn.Module):
         self.report_layer = nn.Linear(config['report_input_dim'], config['hidden_dims'][0])
         self.distill = config['distill']
         self.patch_guide = config.get('patch_guide', True)
+        self.caption_weight = float(config.get('caption_weight', 1.0))
 
     def _process_features(self, img_feat, caption_feat):
         """封装重复的特征处理逻辑: pair_attn -> dropout -> aggregate -> concat -> linear -> dropout"""
@@ -32,6 +33,7 @@ class PatchCaptionGuided(nn.Module):
         # 聚合特征
         img_agg = self.aggregate(img_feat)
         caption_agg = self.aggregate2(attn_out)
+        caption_agg = self.caption_weight * caption_agg
         
         # 拼接 + 线性层 + dropout2
         z = torch.cat([img_agg, caption_agg], dim=-1)

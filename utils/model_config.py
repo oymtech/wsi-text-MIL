@@ -1,11 +1,17 @@
 import yaml
 
-from models import DeepAttnMISL, ReportMLP, TransMIL, PatchGCN, WiKG,  PatchCaption, S4MIL, PatchReport, PatchMILBaselines, ExternalMILBaselines
+from models import DeepAttnMISL, ReportMLP, TransMIL, PatchGCN, WiKG,  PatchCaption, S4MIL, PatchReport, PatchMILBaselines, ExternalMILBaselines, SpatialMILBaselines, RecentMILBaselines
 from models.ABMIL import ABMIL
 from models.Mamba import MambaMIL
 from models.RRTMIL import RRTMIL 
 
 def load_model_config(cancer, model_name):
+    cancer_aliases = {
+        'GBMLGG': 'TCGA_GLIOMA',
+        'GLIOMA': 'TCGA_GLIOMA',
+        'TCGA-GLIOMA': 'TCGA_GLIOMA',
+    }
+    cancer = cancer_aliases.get(cancer, cancer)
     path = './configs/'+ cancer + "/"+model_name + '.yaml'
     with open(path, 'r') as f:
         config = yaml.safe_load(f)
@@ -28,6 +34,17 @@ def get_model_class(model_name):
         'MoMILSurv': ExternalMILBaselines.MoMILSurv,
         'PTCMILSurv': ExternalMILBaselines.PTCMILSurv,
         'ASMILSurv': ExternalMILBaselines.ASMILSurv,
+        'PSMILSurv': SpatialMILBaselines.PSMILSurv,
+        'ACMILSurv': SpatialMILBaselines.ACMILSurv,
+        'SAMMILSurv': SpatialMILBaselines.SAMMILSurv,
+        'SMMILeSurv': SpatialMILBaselines.SMMILeSurv,
+        'MGTransSurv': SpatialMILBaselines.MGTransSurv,
+        'MAMMOTHSurv': RecentMILBaselines.MAMMOTHSurv,
+        'ProtoMILSurv': RecentMILBaselines.ProtoMILSurv,
+        'MHIMSurv': RecentMILBaselines.MHIMSurv,
+        'CAMILSurv': RecentMILBaselines.CAMILSurv,
+        'ClusterSparseMILSurv': RecentMILBaselines.ClusterSparseMILSurv,
+        'NNMILSurv': RecentMILBaselines.NNMILSurv,
 
         'MambaMILv2': MambaMIL.MambaMIL,
 

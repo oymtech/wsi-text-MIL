@@ -92,6 +92,6 @@ class PatchGCN_Surv(torch.nn.Module):
         A_path = torch.transpose(A_path, 1, 0)
         A_path = F.softmax(A_path, dim=1)  # A_path is a [N x N] matrix, where N is the number of patches
         h_path = torch.mm(A_path, h_path)
-        h = self.path_rho(h_path).squeeze()
+        h = self.path_rho(h_path)
 
         return self.classifier(h) 

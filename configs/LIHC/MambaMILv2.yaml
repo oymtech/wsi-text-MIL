@@ -1,37 +1,44 @@
 model:
-  name: MambaMILv2 
-
-  input_dim: 512 
-  hidden_dims: [256, 64] 
+  name: MambaMILv2
+  input_dim: 512
+  hidden_dims:
+  - 256
+  - 64
   output_dim: 1
   time_bins: 4
-
-  loss: nll 
-  # loss: ifmle
-
-  act: relu 
-  dropout: 0.4 # 0.2 ~ 0.4
-  dstate: 16 
+  loss: nll
+  act: relu
+  dropout: 0.4
+  dstate: 16
   dconv: 4
   expand: 2
   layer: 2
-
   bimamba_type: v2
   nslices: 4
-
-  num_prompt_tokens: 3 
-
+  num_prompt_tokens: 3
 training:
   batch_size: 1
-  epoch: 150 
-  lr: 0.0001 
+  epoch: 150
+  lr: 0.0001
   fold: 5
-  save_model: True 
+  save_model: true
   warmup: 0
-  patience: 25 
-  start_epoch: 0 
-  verbose: True 
-  early_stop_monitor: 'loss'
-
+  patience: 25
+  start_epoch: 0
+  verbose: true
+  early_stop_monitor: loss
+  l1_reg_weight: 1.0e-05
 data:
   adaptor: patch
+final_result:
+  source_log: final_result_logs/patch_LIHC_MambaMILv2_mean0.648.log
+  gpu: 1
+  fold_cindex:
+  - 0.59
+  - 0.683
+  - 0.61
+  - 0.612
+  - 0.746
+  mean_cindex: 0.648
+  std_cindex: 0.065
+  note: model/training/data copied from selected final result log

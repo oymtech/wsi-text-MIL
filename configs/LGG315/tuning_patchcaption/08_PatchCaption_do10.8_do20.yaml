@@ -1,0 +1,38 @@
+data:
+  adaptor: patch_text_report
+model:
+  act: relu
+  bimamba_type: v2
+  dconv: 4
+  distill: false
+  dropout: 0.2
+  dropout1: 0.8
+  dropout2: 0.0
+  dstate: 16
+  expand: 2
+  hidden_dims:
+  - 256
+  - 64
+  input_dim: 512
+  layer: 2
+  loss: nll
+  name: PatchCaption
+  nslices: 4
+  output_dim: 1
+  report_input_dim: 768
+  time_bins: 4
+training:
+  batch_size: 1
+  epoch: 150
+  fold: 5
+  l1_reg_weight: 1.0e-05
+  lr: 0.0001
+  patience: 25
+  save_model: false
+  start_epoch: 0
+  verbose: false
+  warmup: 5
+lgg315_tuning:
+  tag: do10.8_do20
+  order: 8
+  strategy: 'PatchCaption sweep: fixed lr=1e-4 and default patch_guide; tune dropout1/dropout2'

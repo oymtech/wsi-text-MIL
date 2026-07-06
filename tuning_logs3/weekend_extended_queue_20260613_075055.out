@@ -1,0 +1,19 @@
+========================================
+PatchCaptionProtoSurv weekend extended queue
+Queue tag: weekend_ext_20260613_075055
+Experiments pending: 24
+GPU candidates: [0, 1, 7]
+GPU memory limit MiB: 30000
+GPU kill memory MiB: 36000
+Max parallel tasks in this queue: 3
+Max total tasks per GPU: 2
+Memory limit GiB: 29.0
+Stall minutes: 45
+DataLoader workers per task: 2
+Start time: 2026-06-13 07:50:55
+========================================
+START pid=2518418 cancer=KIRC gpu=0 tag=KIRC_pw0.075_pcw0.001_ps0.5 log=tuning_logs3/PatchCaptionProtoSurv_KIRC_pw0.075_pcw0.001_ps0.5_GPU0_20260613_075055.log
+START pid=2518642 cancer=KIRC gpu=1 tag=KIRC_pw0.05_pcw0.002_ps0.5 log=tuning_logs3/PatchCaptionProtoSurv_KIRC_pw0.05_pcw0.002_ps0.5_GPU1_20260613_075100.log
+START pid=2518976 cancer=KIRC gpu=7 tag=KIRC_pw0.05_pcw0.001_ps0.75 log=tuning_logs3/PatchCaptionProtoSurv_KIRC_pw0.05_pcw0.001_ps0.75_GPU7_20260613_075106.log
+STATUS running=3 pending=21 completed=0 killed=0 global_active=6 memory=20.5GiB/32.0GiB
+STATUS running=3 pending=21 completed=0 killed=0 global_active=6 memory=23.3GiB/32.0GiB
