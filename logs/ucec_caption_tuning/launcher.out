@@ -1,7 +1,0 @@
-UCEC caption-only tuning queue
-pending=5 total=5 archived_incomplete=0
-gpus=[4, 5, 6, 7] max_parallel=4 workers=2 max_retries=2
-START pid=1701182 order=01 tag=caption_dropout0.2 attempt=0 gpu=6 log=/workspace/PatchCaption/logs/ucec_caption_tuning/CaptionMambaMILv2_UCEC_caption_dropout0.2_GPU6_20260705_153351.log
-START pid=1701495 order=02 tag=caption_dropout0.3 attempt=0 gpu=7 log=/workspace/PatchCaption/logs/ucec_caption_tuning/CaptionMambaMILv2_UCEC_caption_dropout0.3_GPU7_20260705_153356.log
-START pid=1701884 order=03 tag=caption_dropout0.4 attempt=0 gpu=5 log=/workspace/PatchCaption/logs/ucec_caption_tuning/CaptionMambaMILv2_UCEC_caption_dropout0.4_GPU5_20260705_153401.log
-START pid=1702246 order=04 tag=caption_dropout0.5 attempt=0 gpu=4 log=/workspace/PatchCaption/logs/ucec_caption_tuning/CaptionMambaMILv2_UCEC_caption_dropout0.5_GPU4_20260705_153407.log

@@ -1,6 +1,0 @@
-LGG315 extra dropout queue
-pending=10 total=10 archived_incomplete=0
-gpus=[4, 5, 6, 7] max_parallel=6 max_tasks_per_gpu=2 workers=2
-START pid=357427 order=01 model=CaptionMambaMILv2 tag=caption_dropout0.3 gpu=7 log=/workspace/PatchCaption/logs/lgg315_extra_dropout/CaptionMambaMILv2_LGG315_caption_dropout0.3_GPU7_20260630_145544.log
-WAIT no_gpu usage={0: 30499, 1: 30519, 2: 29543, 3: 29543, 4: 3959, 5: 649, 6: 649, 7: 1619} running_by_gpu={5: 3, 6: 3, 4: 3, 7: 2}
-WAIT no_gpu usage={0: 30499, 1: 30519, 2: 29543, 3: 29543, 4: 3959, 5: 649, 6: 649, 7: 2191} running_by_gpu={5: 3, 6: 3, 4: 3, 7: 4}

@@ -1,3 +1,0 @@
-Recent baseline waiter started at 2026-06-11 15:01:15
-Waiting for memory.current <= 29GiB before launching queue
-2026-06-11 15:01:15 memory=31GiB active_main=7

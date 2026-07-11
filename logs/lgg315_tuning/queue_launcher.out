@@ -1,5 +1,0 @@
-LGG315 PatchCaption tuning queue
-pending=11 total=11 archived_incomplete=3
-gpus=[5, 6] max_parallel=2 workers=2
-START pid=3691439 order=01 tag=do10_do20.3 gpu=5 log=/workspace/PatchCaption/logs/lgg315_tuning/PatchCaption_LGG315_do10_do20.3_GPU5_20260630_073502.log
-START pid=3691665 order=02 tag=do10.2_do20.3 gpu=6 log=/workspace/PatchCaption/logs/lgg315_tuning/PatchCaption_LGG315_do10.2_do20.3_GPU6_20260630_073507.log
