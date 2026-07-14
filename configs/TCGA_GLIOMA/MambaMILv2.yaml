@@ -1,0 +1,39 @@
+model:
+  name: MambaMILv2
+  input_dim: 1024
+  hidden_dims:
+  - 256
+  - 64
+  output_dim: 1
+  time_bins: 4
+  loss: nll
+  act: relu
+  dropout: 0.2
+  dstate: 16
+  dconv: 4
+  expand: 2
+  layer: 2
+  bimamba_type: v2
+  nslices: 4
+  num_prompt_tokens: 3
+training:
+  batch_size: 1
+  epoch: 150
+  lr: 0.0001
+  fold: 5
+  save_model: false
+  warmup: 5
+  patience: 25
+  start_epoch: 0
+  verbose: true
+  early_stop_monitor: c_index
+  l1_reg_weight: 1.0e-05
+data:
+  adaptor: patch
+  format: trident_glioma
+  root: /mnt/MRI_WSI/tcga_tcia_glioma_paired
+  feature_dir: /mnt/MRI_WSI/tcga_tcia_glioma_paired/wsi/trident_process/20x_256px_0px_overlap/features_uni_v1
+  label_path: /mnt/MRI_WSI/tcga_tcia_glioma_paired/metadata/tcga_wsi_brats_mri_intersection_labels_survival.tsv
+  # Keep "error" for real survival runs. Use "assume_censored" only for smoke tests
+  # if the enhanced survival label file has not been generated yet.
+  missing_status_policy: error

@@ -1,0 +1,42 @@
+model:
+  name: CaptionMambaMILv2
+  input_dim: 512
+  hidden_dims:
+  - 256
+  - 64
+  output_dim: 1
+  time_bins: 4
+  loss: nll
+  act: relu
+  dropout: 0.2
+  dstate: 16
+  dconv: 4
+  expand: 2
+  layer: 2
+  bimamba_type: v2
+  nslices: 4
+training:
+  batch_size: 1
+  epoch: 150
+  lr: 0.0001
+  fold: 5
+  save_model: true
+  warmup: 5
+  patience: 25
+  start_epoch: 0
+  verbose: true
+  l1_reg_weight: 1.0e-05
+data:
+  adaptor: text
+final_result:
+  source_log: final_result_logs/caption_LUAD_CaptionMambaMILv2_mean0.559.log
+  gpu: 1
+  fold_cindex:
+  - 0.526
+  - 0.572
+  - 0.578
+  - 0.563
+  - 0.556
+  mean_cindex: 0.559
+  std_cindex: 0.02
+  note: model/training/data copied from selected final result log

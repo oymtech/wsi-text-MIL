@@ -1,0 +1,1026 @@
+/opt/conda/envs/mil/lib/python3.10/site-packages/mamba_ssm/ops/selective_scan_interface.py:159: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  def forward(ctx, xz, conv1d_weight, conv1d_bias, x_proj_weight, delta_proj_weight,
+/opt/conda/envs/mil/lib/python3.10/site-packages/mamba_ssm/ops/selective_scan_interface.py:228: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, dout):
+/opt/conda/envs/mil/lib/python3.10/site-packages/mamba_ssm/ops/selective_scan_interface.py:296: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  def forward(ctx, xz, conv1d_weight, conv1d_bias, x_proj_weight, delta_proj_weight,
+/opt/conda/envs/mil/lib/python3.10/site-packages/mamba_ssm/ops/selective_scan_interface.py:369: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, dout):
+/opt/conda/envs/mil/lib/python3.10/site-packages/mamba_ssm/ops/selective_scan_interface.py:441: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  def forward(ctx, xz, conv1d_weight, conv1d_bias, x_proj_weight, delta_proj_weight,
+/opt/conda/envs/mil/lib/python3.10/site-packages/mamba_ssm/ops/selective_scan_interface.py:521: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, dout):
+/opt/conda/envs/mil/lib/python3.10/site-packages/mamba_ssm/ops/triton/layernorm.py:509: FutureWarning: `torch.cuda.amp.custom_fwd(args...)` is deprecated. Please use `torch.amp.custom_fwd(args..., device_type='cuda')` instead.
+  def forward(
+/opt/conda/envs/mil/lib/python3.10/site-packages/mamba_ssm/ops/triton/layernorm.py:568: FutureWarning: `torch.cuda.amp.custom_bwd(args...)` is deprecated. Please use `torch.amp.custom_bwd(args..., device_type='cuda')` instead.
+  def backward(ctx, dout, *args):
+/opt/conda/envs/mil/lib/python3.10/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+Using device: cuda:0
+Training configuration - GPU: 0, Cancer: KIRC, Model: PatchGCN
+📄 Using custom config: configs/KIRC/PatchGCN.yaml
+Using model: PatchGCN with configuration: {'model': {'name': 'PatchGCN', 'input_dim': 512, 'hidden_dim': 32, 'output_dim': 1, 'time_bins': 4, 'num_layers': 4, 'dropout': 0.25, 'edge_agg': 'spatial', 'data_type': 'graph', 'loss': 'nll'}, 'training': {'batch_size': 1, 'epoch': 150, 'lr': 0.0001, 'fold': 5, 'save_model': False, 'warmup': 5, 'patience': 25, 'start_epoch': 0, 'verbose': True, 'l1_reg_weight': 1e-05}, 'data': {'adaptor': 'patch_graph', 'spatial_k': 8}}
+Training on fold 1/5 with 310 training samples and 98 test samples
+Fold0 Epoch 1/150, 
+[Training]	 loss (nn):1.0097 c_index: 0.4325, p-value: 1.813e-02
+Validation loss: 0.8434, Validation c-index: 0.6653
+ Test c-index: 0.5906
+Fold0 Epoch 2/150, 
+[Training]	 loss (nn):0.9169 c_index: 0.5544, p-value: 5.992e-02
+Validation loss: 0.8097, Validation c-index: 0.6723
+ Test c-index: 0.6333
+Fold0 Epoch 3/150, 
+[Training]	 loss (nn):0.8657 c_index: 0.7138, p-value: 7.136e-09
+Validation loss: 0.7458, Validation c-index: 0.7094
+ Test c-index: 0.6367
+Fold0 Epoch 4/150, 
+[Training]	 loss (nn):0.8259 c_index: 0.7441, p-value: 1.128e-09
+Validation loss: 0.7790, Validation c-index: 0.7214
+ Test c-index: 0.6333
+Fold0 Epoch 5/150, 
+[Training]	 loss (nn):0.8095 c_index: 0.7629, p-value: 5.678e-13
+Validation loss: 0.7108, Validation c-index: 0.7365
+ Test c-index: 0.6566
+Fold0 Epoch 6/150, 
+[Training]	 loss (nn):0.7919 c_index: 0.7823, p-value: 7.605e-15
+[early-stopping] validation cindex increased (0.748497 --> 0.748497). Saving model ...
+Validation loss: 0.7198, Validation c-index: 0.7485
+ Test c-index: 0.6625
+Fold0 Epoch 7/150, 
+[Training]	 loss (nn):0.7659 c_index: 0.7978, p-value: 7.411e-15
+[early-stopping] validation cindex increased (0.753507 --> 0.753507). Saving model ...
+Validation loss: 0.7048, Validation c-index: 0.7535
+ Test c-index: 0.6586
+Fold0 Epoch 8/150, 
+[Training]	 loss (nn):0.7736 c_index: 0.7972, p-value: 8.181e-14
+[early-stopping] validation cindex increased (0.755511 --> 0.755511). Saving model ...
+Validation loss: 0.7060, Validation c-index: 0.7555
+ Test c-index: 0.6680
+Fold0 Epoch 9/150, 
+[Training]	 loss (nn):0.7631 c_index: 0.7994, p-value: 3.243e-16
+[early-stopping] validation cindex increased (0.760521 --> 0.760521). Saving model ...
+Validation loss: 0.6983, Validation c-index: 0.7605
+ Test c-index: 0.6625
+Fold0 Epoch 10/150, 
+[Training]	 loss (nn):0.7560 c_index: 0.8130, p-value: 7.851e-18
+[early-stopping] counter: 1 out of 25
+Validation loss: 0.7165, Validation c-index: 0.7595
+ Test c-index: 0.6645
+Fold0 Epoch 11/150, 
+[Training]	 loss (nn):0.7393 c_index: 0.8207, p-value: 3.610e-18
+[early-stopping] counter: 2 out of 25
+Validation loss: 0.7215, Validation c-index: 0.7575
+ Test c-index: 0.6615
+Fold0 Epoch 12/150, 
+[Training]	 loss (nn):0.7251 c_index: 0.8372, p-value: 1.669e-17
+[early-stopping] counter: 3 out of 25
+Validation loss: 0.7407, Validation c-index: 0.7595
+ Test c-index: 0.6655
+Fold0 Epoch 13/150, 
+[Training]	 loss (nn):0.7438 c_index: 0.8203, p-value: 2.248e-18
+[early-stopping] counter: 4 out of 25
+Validation loss: 0.7372, Validation c-index: 0.7525
+ Test c-index: 0.6521
+Fold0 Epoch 14/150, 
+[Training]	 loss (nn):0.7211 c_index: 0.8304, p-value: 1.769e-16
+[early-stopping] counter: 5 out of 25
+Validation loss: 0.7260, Validation c-index: 0.7465
+ Test c-index: 0.6551
+Fold0 Epoch 15/150, 
+[Training]	 loss (nn):0.7239 c_index: 0.8340, p-value: 1.337e-18
+[early-stopping] counter: 6 out of 25
+Validation loss: 0.7507, Validation c-index: 0.7315
+ Test c-index: 0.6640
+Fold0 Epoch 16/150, 
+[Training]	 loss (nn):0.7228 c_index: 0.8353, p-value: 8.277e-19
+[early-stopping] counter: 7 out of 25
+Validation loss: 0.7618, Validation c-index: 0.7445
+ Test c-index: 0.6620
+Fold0 Epoch 17/150, 
+[Training]	 loss (nn):0.7125 c_index: 0.8403, p-value: 6.981e-20
+[early-stopping] counter: 8 out of 25
+Validation loss: 0.7771, Validation c-index: 0.7605
+ Test c-index: 0.6511
+Fold0 Epoch 18/150, 
+[Training]	 loss (nn):0.7171 c_index: 0.8379, p-value: 9.527e-21
+[early-stopping] counter: 9 out of 25
+Validation loss: 0.7631, Validation c-index: 0.7495
+ Test c-index: 0.6576
+Fold0 Epoch 19/150, 
+[Training]	 loss (nn):0.6768 c_index: 0.8537, p-value: 7.603e-22
+[early-stopping] counter: 10 out of 25
+Validation loss: 0.7763, Validation c-index: 0.7325
+ Test c-index: 0.6675
+Fold0 Epoch 20/150, 
+[Training]	 loss (nn):0.6891 c_index: 0.8578, p-value: 7.292e-24
+[early-stopping] counter: 11 out of 25
+Validation loss: 0.7740, Validation c-index: 0.7335
+ Test c-index: 0.6715
+Fold0 Epoch 21/150, 
+[Training]	 loss (nn):0.6821 c_index: 0.8630, p-value: 5.764e-22
+[early-stopping] counter: 12 out of 25
+Validation loss: 0.7291, Validation c-index: 0.7355
+ Test c-index: 0.6680
+Fold0 Epoch 22/150, 
+[Training]	 loss (nn):0.6670 c_index: 0.8738, p-value: 3.909e-25
+[early-stopping] counter: 13 out of 25
+Validation loss: 0.7724, Validation c-index: 0.7265
+ Test c-index: 0.6625
+Fold0 Epoch 23/150, 
+[Training]	 loss (nn):0.6682 c_index: 0.8716, p-value: 6.933e-25
+[early-stopping] counter: 14 out of 25
+Validation loss: 0.7697, Validation c-index: 0.7395
+ Test c-index: 0.6630
+Fold0 Epoch 24/150, 
+[Training]	 loss (nn):0.6694 c_index: 0.8679, p-value: 2.178e-21
+[early-stopping] counter: 15 out of 25
+Validation loss: 0.7905, Validation c-index: 0.7435
+ Test c-index: 0.6819
+Fold0 Epoch 25/150, 
+[Training]	 loss (nn):0.6576 c_index: 0.8772, p-value: 4.863e-27
+[early-stopping] counter: 16 out of 25
+Validation loss: 0.8220, Validation c-index: 0.7234
+ Test c-index: 0.6561
+Fold0 Epoch 26/150, 
+[Training]	 loss (nn):0.6501 c_index: 0.8818, p-value: 3.354e-27
+[early-stopping] counter: 17 out of 25
+Validation loss: 0.8437, Validation c-index: 0.7325
+ Test c-index: 0.6764
+Fold0 Epoch 27/150, 
+[Training]	 loss (nn):0.6408 c_index: 0.8855, p-value: 2.337e-25
+[early-stopping] counter: 18 out of 25
+Validation loss: 0.7876, Validation c-index: 0.7315
+ Test c-index: 0.6878
+Fold0 Epoch 28/150, 
+[Training]	 loss (nn):0.6361 c_index: 0.8892, p-value: 8.676e-25
+[early-stopping] counter: 19 out of 25
+Validation loss: 0.7657, Validation c-index: 0.7365
+ Test c-index: 0.6784
+Fold0 Epoch 29/150, 
+[Training]	 loss (nn):0.6169 c_index: 0.8953, p-value: 1.145e-28
+[early-stopping] counter: 20 out of 25
+Validation loss: 0.7826, Validation c-index: 0.7445
+ Test c-index: 0.6784
+Fold0 Epoch 30/150, 
+[Training]	 loss (nn):0.5975 c_index: 0.9041, p-value: 9.402e-29
+[early-stopping] counter: 21 out of 25
+Validation loss: 0.8024, Validation c-index: 0.7285
+ Test c-index: 0.6734
+Fold0 Epoch 31/150, 
+[Training]	 loss (nn):0.5968 c_index: 0.9016, p-value: 1.135e-29
+[early-stopping] counter: 22 out of 25
+Validation loss: 0.8796, Validation c-index: 0.7134
+ Test c-index: 0.6730
+Fold0 Epoch 32/150, 
+[Training]	 loss (nn):0.6070 c_index: 0.8954, p-value: 1.290e-27
+[early-stopping] counter: 23 out of 25
+Validation loss: 0.8496, Validation c-index: 0.7255
+ Test c-index: 0.6789
+Fold0 Epoch 33/150, 
+[Training]	 loss (nn):0.5885 c_index: 0.9043, p-value: 6.528e-28
+[early-stopping] counter: 24 out of 25
+Validation loss: 0.9144, Validation c-index: 0.7265
+ Test c-index: 0.6784
+Fold0 Epoch 34/150, 
+[Training]	 loss (nn):0.5681 c_index: 0.9136, p-value: 4.380e-32
+[early-stopping] counter: 25 out of 25
+Training on fold 2/5 with 311 training samples and 97 test samples
+Fold1 Epoch 1/150, 
+[Training]	 loss (nn):0.9629 c_index: 0.5242, p-value: 2.087e-01
+Validation loss: 0.9016, Validation c-index: 0.6463
+ Test c-index: 0.6623
+Fold1 Epoch 2/150, 
+[Training]	 loss (nn):0.8745 c_index: 0.5380, p-value: 4.434e-01
+Validation loss: 0.8818, Validation c-index: 0.7059
+ Test c-index: 0.7027
+Fold1 Epoch 3/150, 
+[Training]	 loss (nn):0.8481 c_index: 0.6218, p-value: 3.259e-03
+Validation loss: 0.8730, Validation c-index: 0.6714
+ Test c-index: 0.7018
+Fold1 Epoch 4/150, 
+[Training]	 loss (nn):0.8129 c_index: 0.6863, p-value: 2.035e-06
+Validation loss: 0.8471, Validation c-index: 0.6894
+ Test c-index: 0.7276
+Fold1 Epoch 5/150, 
+[Training]	 loss (nn):0.7889 c_index: 0.7320, p-value: 3.278e-09
+Validation loss: 0.8506, Validation c-index: 0.6816
+ Test c-index: 0.7203
+Fold1 Epoch 6/150, 
+[Training]	 loss (nn):0.7846 c_index: 0.7257, p-value: 2.513e-09
+[early-stopping] validation cindex increased (0.681569 --> 0.681569). Saving model ...
+Validation loss: 0.8502, Validation c-index: 0.6816
+ Test c-index: 0.7159
+Fold1 Epoch 7/150, 
+[Training]	 loss (nn):0.7746 c_index: 0.7380, p-value: 4.073e-09
+[early-stopping] counter: 1 out of 25
+Validation loss: 0.8595, Validation c-index: 0.6808
+ Test c-index: 0.7105
+Fold1 Epoch 8/150, 
+[Training]	 loss (nn):0.7686 c_index: 0.7363, p-value: 3.421e-08
+[early-stopping] counter: 2 out of 25
+Validation loss: 0.8776, Validation c-index: 0.6659
+ Test c-index: 0.7173
+Fold1 Epoch 9/150, 
+[Training]	 loss (nn):0.7522 c_index: 0.7747, p-value: 5.647e-12
+[early-stopping] counter: 3 out of 25
+Validation loss: 0.8749, Validation c-index: 0.6769
+ Test c-index: 0.7164
+Fold1 Epoch 10/150, 
+[Training]	 loss (nn):0.7422 c_index: 0.7686, p-value: 1.807e-09
+[early-stopping] counter: 4 out of 25
+Validation loss: 0.8785, Validation c-index: 0.6722
+ Test c-index: 0.7212
+Fold1 Epoch 11/150, 
+[Training]	 loss (nn):0.7424 c_index: 0.7751, p-value: 6.279e-11
+[early-stopping] counter: 5 out of 25
+Validation loss: 0.8822, Validation c-index: 0.6682
+ Test c-index: 0.7203
+Fold1 Epoch 12/150, 
+[Training]	 loss (nn):0.7311 c_index: 0.7869, p-value: 4.409e-11
+[early-stopping] counter: 6 out of 25
+Validation loss: 0.9010, Validation c-index: 0.6667
+ Test c-index: 0.7208
+Fold1 Epoch 13/150, 
+[Training]	 loss (nn):0.7332 c_index: 0.7940, p-value: 1.074e-13
+[early-stopping] counter: 7 out of 25
+Validation loss: 0.8854, Validation c-index: 0.6620
+ Test c-index: 0.7203
+Fold1 Epoch 14/150, 
+[Training]	 loss (nn):0.7193 c_index: 0.8050, p-value: 1.184e-11
+[early-stopping] counter: 8 out of 25
+Validation loss: 0.8920, Validation c-index: 0.6675
+ Test c-index: 0.7120
+Fold1 Epoch 15/150, 
+[Training]	 loss (nn):0.7116 c_index: 0.8067, p-value: 3.386e-16
+[early-stopping] counter: 9 out of 25
+Validation loss: 0.8969, Validation c-index: 0.6557
+ Test c-index: 0.7183
+Fold1 Epoch 16/150, 
+[Training]	 loss (nn):0.7118 c_index: 0.8050, p-value: 2.094e-14
+[early-stopping] counter: 10 out of 25
+Validation loss: 0.9004, Validation c-index: 0.6580
+ Test c-index: 0.7144
+Fold1 Epoch 17/150, 
+[Training]	 loss (nn):0.7003 c_index: 0.8051, p-value: 2.856e-14
+[early-stopping] counter: 11 out of 25
+Validation loss: 0.8981, Validation c-index: 0.6502
+ Test c-index: 0.7139
+Fold1 Epoch 18/150, 
+[Training]	 loss (nn):0.6973 c_index: 0.8040, p-value: 2.307e-12
+[early-stopping] counter: 12 out of 25
+Validation loss: 0.9042, Validation c-index: 0.6792
+ Test c-index: 0.7125
+Fold1 Epoch 19/150, 
+[Training]	 loss (nn):0.6846 c_index: 0.8229, p-value: 8.736e-16
+[early-stopping] counter: 13 out of 25
+Validation loss: 0.9022, Validation c-index: 0.6620
+ Test c-index: 0.7193
+Fold1 Epoch 20/150, 
+[Training]	 loss (nn):0.6669 c_index: 0.8359, p-value: 2.938e-20
+[early-stopping] counter: 14 out of 25
+Validation loss: 0.9680, Validation c-index: 0.6557
+ Test c-index: 0.7178
+Fold1 Epoch 21/150, 
+[Training]	 loss (nn):0.6666 c_index: 0.8341, p-value: 6.624e-16
+[early-stopping] counter: 15 out of 25
+Validation loss: 0.8946, Validation c-index: 0.6784
+ Test c-index: 0.7100
+Fold1 Epoch 22/150, 
+[Training]	 loss (nn):0.6427 c_index: 0.8526, p-value: 8.084e-21
+[early-stopping] counter: 16 out of 25
+Validation loss: 0.9364, Validation c-index: 0.6557
+ Test c-index: 0.7286
+Fold1 Epoch 23/150, 
+[Training]	 loss (nn):0.6375 c_index: 0.8485, p-value: 2.065e-17
+[early-stopping] counter: 17 out of 25
+Validation loss: 0.9234, Validation c-index: 0.6690
+ Test c-index: 0.7217
+Fold1 Epoch 24/150, 
+[Training]	 loss (nn):0.6303 c_index: 0.8541, p-value: 8.068e-23
+[early-stopping] counter: 18 out of 25
+Validation loss: 0.9362, Validation c-index: 0.6604
+ Test c-index: 0.7281
+Fold1 Epoch 25/150, 
+[Training]	 loss (nn):0.6197 c_index: 0.8545, p-value: 1.457e-20
+[early-stopping] counter: 19 out of 25
+Validation loss: 0.9628, Validation c-index: 0.6745
+ Test c-index: 0.7091
+Fold1 Epoch 26/150, 
+[Training]	 loss (nn):0.6157 c_index: 0.8638, p-value: 1.346e-21
+[early-stopping] counter: 20 out of 25
+Validation loss: 1.0267, Validation c-index: 0.6220
+ Test c-index: 0.6964
+Fold1 Epoch 27/150, 
+[Training]	 loss (nn):0.6135 c_index: 0.8588, p-value: 1.742e-21
+[early-stopping] counter: 21 out of 25
+Validation loss: 0.9955, Validation c-index: 0.6643
+ Test c-index: 0.7266
+Fold1 Epoch 28/150, 
+[Training]	 loss (nn):0.5917 c_index: 0.8741, p-value: 2.417e-19
+[early-stopping] counter: 22 out of 25
+Validation loss: 0.9741, Validation c-index: 0.6439
+ Test c-index: 0.7188
+Fold1 Epoch 29/150, 
+[Training]	 loss (nn):0.5974 c_index: 0.8604, p-value: 6.939e-21
+[early-stopping] counter: 23 out of 25
+Validation loss: 0.9709, Validation c-index: 0.6494
+ Test c-index: 0.7344
+Fold1 Epoch 30/150, 
+[Training]	 loss (nn):0.5705 c_index: 0.8788, p-value: 6.771e-26
+[early-stopping] counter: 24 out of 25
+Validation loss: 0.9922, Validation c-index: 0.6596
+ Test c-index: 0.7135
+Fold1 Epoch 31/150, 
+[Training]	 loss (nn):0.5440 c_index: 0.8902, p-value: 7.464e-26
+[early-stopping] counter: 25 out of 25
+Training on fold 3/5 with 311 training samples and 97 test samples
+Fold2 Epoch 1/150, 
+[Training]	 loss (nn):1.0230 c_index: 0.4675, p-value: 3.179e-02
+Validation loss: 0.8441, Validation c-index: 0.6813
+ Test c-index: 0.6787
+Fold2 Epoch 2/150, 
+[Training]	 loss (nn):0.9081 c_index: 0.5462, p-value: 2.998e-01
+Validation loss: 0.8265, Validation c-index: 0.6938
+ Test c-index: 0.7398
+Fold2 Epoch 3/150, 
+[Training]	 loss (nn):0.8733 c_index: 0.6509, p-value: 4.220e-03
+Validation loss: 0.8172, Validation c-index: 0.6917
+ Test c-index: 0.7290
+Fold2 Epoch 4/150, 
+[Training]	 loss (nn):0.8446 c_index: 0.6948, p-value: 2.804e-05
+Validation loss: 0.7645, Validation c-index: 0.7011
+ Test c-index: 0.7229
+Fold2 Epoch 5/150, 
+[Training]	 loss (nn):0.8243 c_index: 0.7200, p-value: 1.872e-08
+Validation loss: 0.7907, Validation c-index: 0.6949
+ Test c-index: 0.7254
+Fold2 Epoch 6/150, 
+[Training]	 loss (nn):0.8256 c_index: 0.7102, p-value: 1.214e-06
+[early-stopping] validation cindex increased (0.708464 --> 0.708464). Saving model ...
+Validation loss: 0.7520, Validation c-index: 0.7085
+ Test c-index: 0.7342
+Fold2 Epoch 7/150, 
+[Training]	 loss (nn):0.8157 c_index: 0.7353, p-value: 1.569e-10
+[early-stopping] counter: 1 out of 25
+Validation loss: 0.7956, Validation c-index: 0.7032
+ Test c-index: 0.7352
+Fold2 Epoch 8/150, 
+[Training]	 loss (nn):0.7994 c_index: 0.7570, p-value: 5.257e-11
+[early-stopping] validation cindex increased (0.714734 --> 0.714734). Saving model ...
+Validation loss: 0.8076, Validation c-index: 0.7147
+ Test c-index: 0.7362
+Fold2 Epoch 9/150, 
+[Training]	 loss (nn):0.7927 c_index: 0.7683, p-value: 3.050e-11
+[early-stopping] validation cindex increased (0.733542 --> 0.733542). Saving model ...
+Validation loss: 0.7504, Validation c-index: 0.7335
+ Test c-index: 0.7476
+Fold2 Epoch 10/150, 
+[Training]	 loss (nn):0.7870 c_index: 0.7764, p-value: 1.744e-14
+[early-stopping] validation cindex increased (0.737722 --> 0.737722). Saving model ...
+Validation loss: 0.7364, Validation c-index: 0.7377
+ Test c-index: 0.7512
+Fold2 Epoch 11/150, 
+[Training]	 loss (nn):0.7644 c_index: 0.7954, p-value: 6.093e-14
+[early-stopping] counter: 1 out of 25
+Validation loss: 0.8746, Validation c-index: 0.7325
+ Test c-index: 0.7378
+Fold2 Epoch 12/150, 
+[Training]	 loss (nn):0.7645 c_index: 0.7978, p-value: 4.064e-17
+[early-stopping] validation cindex increased (0.741902 --> 0.741902). Saving model ...
+Validation loss: 0.7943, Validation c-index: 0.7419
+ Test c-index: 0.7337
+Fold2 Epoch 13/150, 
+[Training]	 loss (nn):0.7552 c_index: 0.8078, p-value: 8.732e-15
+[early-stopping] counter: 1 out of 25
+Validation loss: 0.7792, Validation c-index: 0.7335
+ Test c-index: 0.7357
+Fold2 Epoch 14/150, 
+[Training]	 loss (nn):0.7352 c_index: 0.8253, p-value: 6.663e-18
+[early-stopping] counter: 2 out of 25
+Validation loss: 0.8421, Validation c-index: 0.7273
+ Test c-index: 0.7280
+Fold2 Epoch 15/150, 
+[Training]	 loss (nn):0.7149 c_index: 0.8340, p-value: 3.883e-22
+[early-stopping] counter: 3 out of 25
+Validation loss: 0.8200, Validation c-index: 0.7231
+ Test c-index: 0.7188
+Fold2 Epoch 16/150, 
+[Training]	 loss (nn):0.7044 c_index: 0.8386, p-value: 1.325e-24
+[early-stopping] counter: 4 out of 25
+Validation loss: 0.8582, Validation c-index: 0.7200
+ Test c-index: 0.7152
+Fold2 Epoch 17/150, 
+[Training]	 loss (nn):0.6866 c_index: 0.8616, p-value: 5.482e-23
+[early-stopping] counter: 5 out of 25
+Validation loss: 0.8323, Validation c-index: 0.7273
+ Test c-index: 0.7023
+Fold2 Epoch 18/150, 
+[Training]	 loss (nn):0.6885 c_index: 0.8559, p-value: 3.725e-23
+[early-stopping] counter: 6 out of 25
+Validation loss: 0.8462, Validation c-index: 0.7241
+ Test c-index: 0.7013
+Fold2 Epoch 19/150, 
+[Training]	 loss (nn):0.6657 c_index: 0.8711, p-value: 7.578e-25
+[early-stopping] counter: 7 out of 25
+Validation loss: 0.8507, Validation c-index: 0.7231
+ Test c-index: 0.7013
+Fold2 Epoch 20/150, 
+[Training]	 loss (nn):0.6609 c_index: 0.8732, p-value: 8.814e-24
+[early-stopping] counter: 8 out of 25
+Validation loss: 0.8346, Validation c-index: 0.7231
+ Test c-index: 0.6915
+Fold2 Epoch 21/150, 
+[Training]	 loss (nn):0.6845 c_index: 0.8547, p-value: 7.812e-22
+[early-stopping] counter: 9 out of 25
+Validation loss: 0.8454, Validation c-index: 0.7106
+ Test c-index: 0.6848
+Fold2 Epoch 22/150, 
+[Training]	 loss (nn):0.6467 c_index: 0.8776, p-value: 7.447e-27
+[early-stopping] counter: 10 out of 25
+Validation loss: 0.9593, Validation c-index: 0.7032
+ Test c-index: 0.6915
+Fold2 Epoch 23/150, 
+[Training]	 loss (nn):0.6258 c_index: 0.8894, p-value: 2.036e-31
+[early-stopping] counter: 11 out of 25
+Validation loss: 0.8439, Validation c-index: 0.7137
+ Test c-index: 0.6787
+Fold2 Epoch 24/150, 
+[Training]	 loss (nn):0.6267 c_index: 0.8855, p-value: 8.280e-26
+[early-stopping] counter: 12 out of 25
+Validation loss: 0.9036, Validation c-index: 0.6959
+ Test c-index: 0.6838
+Fold2 Epoch 25/150, 
+[Training]	 loss (nn):0.6126 c_index: 0.8925, p-value: 5.523e-28
+[early-stopping] counter: 13 out of 25
+Validation loss: 0.9373, Validation c-index: 0.7001
+ Test c-index: 0.6889
+Fold2 Epoch 26/150, 
+[Training]	 loss (nn):0.6062 c_index: 0.8974, p-value: 1.160e-31
+[early-stopping] counter: 14 out of 25
+Validation loss: 0.8977, Validation c-index: 0.6949
+ Test c-index: 0.6761
+Fold2 Epoch 27/150, 
+[Training]	 loss (nn):0.5950 c_index: 0.8990, p-value: 6.379e-31
+[early-stopping] counter: 15 out of 25
+Validation loss: 0.8868, Validation c-index: 0.6886
+ Test c-index: 0.6756
+Fold2 Epoch 28/150, 
+[Training]	 loss (nn):0.5625 c_index: 0.9115, p-value: 1.563e-31
+[early-stopping] counter: 16 out of 25
+Validation loss: 0.9605, Validation c-index: 0.6917
+ Test c-index: 0.6761
+Fold2 Epoch 29/150, 
+[Training]	 loss (nn):0.5860 c_index: 0.9055, p-value: 1.591e-30
+[early-stopping] counter: 17 out of 25
+Validation loss: 0.8562, Validation c-index: 0.7210
+ Test c-index: 0.6684
+Fold2 Epoch 30/150, 
+[Training]	 loss (nn):0.5693 c_index: 0.9109, p-value: 7.209e-32
+[early-stopping] counter: 18 out of 25
+Validation loss: 0.9715, Validation c-index: 0.6907
+ Test c-index: 0.6843
+Fold2 Epoch 31/150, 
+[Training]	 loss (nn):0.5668 c_index: 0.9117, p-value: 3.810e-30
+[early-stopping] counter: 19 out of 25
+Validation loss: 0.9145, Validation c-index: 0.7220
+ Test c-index: 0.6817
+Fold2 Epoch 32/150, 
+[Training]	 loss (nn):0.5826 c_index: 0.9010, p-value: 1.237e-31
+[early-stopping] counter: 20 out of 25
+Validation loss: 0.9092, Validation c-index: 0.7168
+ Test c-index: 0.6956
+Fold2 Epoch 33/150, 
+[Training]	 loss (nn):0.5586 c_index: 0.9168, p-value: 1.134e-29
+[early-stopping] counter: 21 out of 25
+Validation loss: 0.9749, Validation c-index: 0.6803
+ Test c-index: 0.6874
+Fold2 Epoch 34/150, 
+[Training]	 loss (nn):0.5389 c_index: 0.9220, p-value: 1.304e-32
+[early-stopping] counter: 22 out of 25
+Validation loss: 0.9944, Validation c-index: 0.6834
+ Test c-index: 0.6853
+Fold2 Epoch 35/150, 
+[Training]	 loss (nn):0.5313 c_index: 0.9203, p-value: 3.661e-34
+[early-stopping] counter: 23 out of 25
+Validation loss: 1.0426, Validation c-index: 0.6761
+ Test c-index: 0.6823
+Fold2 Epoch 36/150, 
+[Training]	 loss (nn):0.5326 c_index: 0.9149, p-value: 1.114e-32
+[early-stopping] counter: 24 out of 25
+Validation loss: 1.0450, Validation c-index: 0.7032
+ Test c-index: 0.6967
+Fold2 Epoch 37/150, 
+[Training]	 loss (nn):0.5165 c_index: 0.9218, p-value: 9.054e-34
+[early-stopping] counter: 25 out of 25
+Training on fold 4/5 with 311 training samples and 97 test samples
+Fold3 Epoch 1/150, 
+[Training]	 loss (nn):1.0162 c_index: 0.5018, p-value: 6.199e-01
+Validation loss: 0.8023, Validation c-index: 0.6999
+ Test c-index: 0.6927
+Fold3 Epoch 2/150, 
+[Training]	 loss (nn):0.9074 c_index: 0.5517, p-value: 1.735e-01
+Validation loss: 0.7836, Validation c-index: 0.6759
+ Test c-index: 0.6937
+Fold3 Epoch 3/150, 
+[Training]	 loss (nn):0.8689 c_index: 0.6762, p-value: 7.515e-07
+Validation loss: 0.7494, Validation c-index: 0.6591
+ Test c-index: 0.6782
+Fold3 Epoch 4/150, 
+[Training]	 loss (nn):0.8234 c_index: 0.7258, p-value: 2.168e-08
+Validation loss: 0.7563, Validation c-index: 0.6771
+ Test c-index: 0.6787
+Fold3 Epoch 5/150, 
+[Training]	 loss (nn):0.8086 c_index: 0.7492, p-value: 2.086e-10
+Validation loss: 0.7385, Validation c-index: 0.6867
+ Test c-index: 0.6744
+Fold3 Epoch 6/150, 
+[Training]	 loss (nn):0.7979 c_index: 0.7628, p-value: 8.712e-11
+[early-stopping] validation cindex increased (0.695078 --> 0.695078). Saving model ...
+Validation loss: 0.7450, Validation c-index: 0.6951
+ Test c-index: 0.6840
+Fold3 Epoch 7/150, 
+[Training]	 loss (nn):0.7811 c_index: 0.7751, p-value: 1.676e-13
+[early-stopping] validation cindex increased (0.699880 --> 0.699880). Saving model ...
+Validation loss: 0.7561, Validation c-index: 0.6999
+ Test c-index: 0.6845
+Fold3 Epoch 8/150, 
+[Training]	 loss (nn):0.7680 c_index: 0.7970, p-value: 8.432e-17
+[early-stopping] counter: 1 out of 25
+Validation loss: 0.7576, Validation c-index: 0.6963
+ Test c-index: 0.6951
+Fold3 Epoch 9/150, 
+[Training]	 loss (nn):0.7710 c_index: 0.7794, p-value: 2.865e-11
+[early-stopping] counter: 2 out of 25
+Validation loss: 0.7585, Validation c-index: 0.6999
+ Test c-index: 0.6985
+Fold3 Epoch 10/150, 
+[Training]	 loss (nn):0.7480 c_index: 0.8111, p-value: 3.591e-14
+[early-stopping] counter: 3 out of 25
+Validation loss: 0.7764, Validation c-index: 0.6879
+ Test c-index: 0.7033
+Fold3 Epoch 11/150, 
+[Training]	 loss (nn):0.7513 c_index: 0.8003, p-value: 1.240e-13
+[early-stopping] counter: 4 out of 25
+Validation loss: 0.7818, Validation c-index: 0.6759
+ Test c-index: 0.6956
+Fold3 Epoch 12/150, 
+[Training]	 loss (nn):0.7498 c_index: 0.7986, p-value: 1.597e-13
+[early-stopping] counter: 5 out of 25
+Validation loss: 0.7962, Validation c-index: 0.6723
+ Test c-index: 0.7014
+Fold3 Epoch 13/150, 
+[Training]	 loss (nn):0.7489 c_index: 0.7993, p-value: 6.076e-12
+[early-stopping] counter: 6 out of 25
+Validation loss: 0.7923, Validation c-index: 0.6831
+ Test c-index: 0.6990
+Fold3 Epoch 14/150, 
+[Training]	 loss (nn):0.7280 c_index: 0.8193, p-value: 4.509e-17
+[early-stopping] counter: 7 out of 25
+Validation loss: 0.8220, Validation c-index: 0.6903
+ Test c-index: 0.6966
+Fold3 Epoch 15/150, 
+[Training]	 loss (nn):0.7318 c_index: 0.8210, p-value: 8.046e-19
+[early-stopping] counter: 8 out of 25
+Validation loss: 0.8072, Validation c-index: 0.6783
+ Test c-index: 0.7106
+Fold3 Epoch 16/150, 
+[Training]	 loss (nn):0.7207 c_index: 0.8164, p-value: 2.046e-13
+[early-stopping] counter: 9 out of 25
+Validation loss: 0.7882, Validation c-index: 0.6759
+ Test c-index: 0.7110
+Fold3 Epoch 17/150, 
+[Training]	 loss (nn):0.6956 c_index: 0.8479, p-value: 8.419e-19
+[early-stopping] counter: 10 out of 25
+Validation loss: 0.8394, Validation c-index: 0.6855
+ Test c-index: 0.7096
+Fold3 Epoch 18/150, 
+[Training]	 loss (nn):0.6926 c_index: 0.8448, p-value: 4.107e-17
+[early-stopping] counter: 11 out of 25
+Validation loss: 0.8335, Validation c-index: 0.6855
+ Test c-index: 0.7053
+Fold3 Epoch 19/150, 
+[Training]	 loss (nn):0.6823 c_index: 0.8541, p-value: 8.602e-19
+[early-stopping] counter: 12 out of 25
+Validation loss: 0.8493, Validation c-index: 0.6939
+ Test c-index: 0.7028
+Fold3 Epoch 20/150, 
+[Training]	 loss (nn):0.6835 c_index: 0.8518, p-value: 3.722e-21
+[early-stopping] counter: 13 out of 25
+Validation loss: 0.8166, Validation c-index: 0.6795
+ Test c-index: 0.7072
+Fold3 Epoch 21/150, 
+[Training]	 loss (nn):0.6704 c_index: 0.8599, p-value: 7.319e-20
+[early-stopping] counter: 14 out of 25
+Validation loss: 0.8375, Validation c-index: 0.6759
+ Test c-index: 0.7024
+Fold3 Epoch 22/150, 
+[Training]	 loss (nn):0.6536 c_index: 0.8652, p-value: 5.548e-21
+[early-stopping] counter: 15 out of 25
+Validation loss: 0.8928, Validation c-index: 0.6723
+ Test c-index: 0.7072
+Fold3 Epoch 23/150, 
+[Training]	 loss (nn):0.6620 c_index: 0.8667, p-value: 4.998e-19
+[early-stopping] counter: 16 out of 25
+Validation loss: 0.8684, Validation c-index: 0.6591
+ Test c-index: 0.7014
+Fold3 Epoch 24/150, 
+[Training]	 loss (nn):0.6403 c_index: 0.8695, p-value: 9.419e-20
+[early-stopping] counter: 17 out of 25
+Validation loss: 0.8650, Validation c-index: 0.6615
+ Test c-index: 0.6903
+Fold3 Epoch 25/150, 
+[Training]	 loss (nn):0.6316 c_index: 0.8775, p-value: 1.111e-18
+[early-stopping] counter: 18 out of 25
+Validation loss: 0.8356, Validation c-index: 0.6663
+ Test c-index: 0.6937
+Fold3 Epoch 26/150, 
+[Training]	 loss (nn):0.6435 c_index: 0.8701, p-value: 7.435e-23
+[early-stopping] counter: 19 out of 25
+Validation loss: 0.9327, Validation c-index: 0.6459
+ Test c-index: 0.6995
+Fold3 Epoch 27/150, 
+[Training]	 loss (nn):0.6302 c_index: 0.8709, p-value: 8.758e-20
+[early-stopping] counter: 20 out of 25
+Validation loss: 0.9005, Validation c-index: 0.6639
+ Test c-index: 0.6942
+Fold3 Epoch 28/150, 
+[Training]	 loss (nn):0.6266 c_index: 0.8688, p-value: 4.660e-20
+[early-stopping] counter: 21 out of 25
+Validation loss: 0.8463, Validation c-index: 0.6603
+ Test c-index: 0.6961
+Fold3 Epoch 29/150, 
+[Training]	 loss (nn):0.6039 c_index: 0.8825, p-value: 8.484e-24
+[early-stopping] counter: 22 out of 25
+Validation loss: 0.8653, Validation c-index: 0.6783
+ Test c-index: 0.6971
+Fold3 Epoch 30/150, 
+[Training]	 loss (nn):0.5931 c_index: 0.8830, p-value: 5.765e-22
+[early-stopping] counter: 23 out of 25
+Validation loss: 0.9456, Validation c-index: 0.6339
+ Test c-index: 0.6773
+Fold3 Epoch 31/150, 
+[Training]	 loss (nn):0.5705 c_index: 0.8968, p-value: 1.505e-22
+[early-stopping] counter: 24 out of 25
+Validation loss: 0.9418, Validation c-index: 0.6543
+ Test c-index: 0.6975
+Fold3 Epoch 32/150, 
+[Training]	 loss (nn):0.5642 c_index: 0.8949, p-value: 4.157e-23
+[early-stopping] counter: 25 out of 25
+Training on fold 5/5 with 311 training samples and 97 test samples
+Fold4 Epoch 1/150, 
+[Training]	 loss (nn):1.0105 c_index: 0.4975, p-value: 2.148e-01
+Validation loss: 1.0400, Validation c-index: 0.5241
+ Test c-index: 0.5659
+Fold4 Epoch 2/150, 
+[Training]	 loss (nn):0.9156 c_index: 0.5477, p-value: 3.106e-01
+Validation loss: 0.9741, Validation c-index: 0.6606
+ Test c-index: 0.8109
+Fold4 Epoch 3/150, 
+[Training]	 loss (nn):0.8951 c_index: 0.6112, p-value: 4.779e-03
+Validation loss: 0.9379, Validation c-index: 0.6714
+ Test c-index: 0.8116
+Fold4 Epoch 4/150, 
+[Training]	 loss (nn):0.8714 c_index: 0.6820, p-value: 1.486e-05
+Validation loss: 0.8943, Validation c-index: 0.6687
+ Test c-index: 0.8129
+Fold4 Epoch 5/150, 
+[Training]	 loss (nn):0.8555 c_index: 0.6924, p-value: 1.663e-05
+Validation loss: 0.8965, Validation c-index: 0.6687
+ Test c-index: 0.8221
+Fold4 Epoch 6/150, 
+[Training]	 loss (nn):0.8481 c_index: 0.7065, p-value: 1.118e-07
+[early-stopping] validation cindex increased (0.674699 --> 0.674699). Saving model ...
+Validation loss: 0.9204, Validation c-index: 0.6747
+ Test c-index: 0.8538
+Fold4 Epoch 7/150, 
+[Training]	 loss (nn):0.8246 c_index: 0.7470, p-value: 1.830e-09
+[early-stopping] counter: 1 out of 25
+Validation loss: 0.9086, Validation c-index: 0.6700
+ Test c-index: 0.8478
+Fold4 Epoch 8/150, 
+[Training]	 loss (nn):0.8219 c_index: 0.7399, p-value: 2.139e-09
+[early-stopping] validation cindex increased (0.678715 --> 0.678715). Saving model ...
+Validation loss: 0.9252, Validation c-index: 0.6787
+ Test c-index: 0.8636
+Fold4 Epoch 9/150, 
+[Training]	 loss (nn):0.8015 c_index: 0.7670, p-value: 3.046e-11
+[early-stopping] counter: 1 out of 25
+Validation loss: 0.9033, Validation c-index: 0.6680
+ Test c-index: 0.8597
+Fold4 Epoch 10/150, 
+[Training]	 loss (nn):0.7917 c_index: 0.7781, p-value: 1.239e-12
+[early-stopping] counter: 2 out of 25
+Validation loss: 0.8965, Validation c-index: 0.6647
+ Test c-index: 0.8399
+Fold4 Epoch 11/150, 
+[Training]	 loss (nn):0.7818 c_index: 0.7843, p-value: 3.085e-15
+[early-stopping] validation cindex increased (0.682062 --> 0.682062). Saving model ...
+Validation loss: 1.0217, Validation c-index: 0.6821
+ Test c-index: 0.8709
+Fold4 Epoch 12/150, 
+[Training]	 loss (nn):0.7819 c_index: 0.7775, p-value: 6.021e-12
+[early-stopping] counter: 1 out of 25
+Validation loss: 0.9452, Validation c-index: 0.6807
+ Test c-index: 0.8597
+Fold4 Epoch 13/150, 
+[Training]	 loss (nn):0.7631 c_index: 0.7911, p-value: 1.102e-12
+[early-stopping] counter: 2 out of 25
+Validation loss: 0.9287, Validation c-index: 0.6807
+ Test c-index: 0.8597
+Fold4 Epoch 14/150, 
+[Training]	 loss (nn):0.7394 c_index: 0.8145, p-value: 5.728e-16
+[early-stopping] counter: 3 out of 25
+Validation loss: 0.9030, Validation c-index: 0.6673
+ Test c-index: 0.8412
+Fold4 Epoch 15/150, 
+[Training]	 loss (nn):0.7375 c_index: 0.8110, p-value: 1.037e-14
+[early-stopping] counter: 4 out of 25
+Validation loss: 0.8878, Validation c-index: 0.6740
+ Test c-index: 0.8472
+Fold4 Epoch 16/150, 
+[Training]	 loss (nn):0.7294 c_index: 0.8199, p-value: 3.501e-19
+[early-stopping] counter: 5 out of 25
+Validation loss: 0.9645, Validation c-index: 0.6740
+ Test c-index: 0.8511
+Fold4 Epoch 17/150, 
+[Training]	 loss (nn):0.7143 c_index: 0.8209, p-value: 1.018e-17
+[early-stopping] counter: 6 out of 25
+Validation loss: 0.9757, Validation c-index: 0.6687
+ Test c-index: 0.8393
+Fold4 Epoch 18/150, 
+[Training]	 loss (nn):0.7207 c_index: 0.8267, p-value: 3.937e-20
+[early-stopping] counter: 7 out of 25
+Validation loss: 0.9394, Validation c-index: 0.6714
+ Test c-index: 0.8327
+Fold4 Epoch 19/150, 
+[Training]	 loss (nn):0.7110 c_index: 0.8279, p-value: 5.724e-21
+[early-stopping] counter: 8 out of 25
+Validation loss: 1.0478, Validation c-index: 0.6580
+ Test c-index: 0.8320
+Fold4 Epoch 20/150, 
+[Training]	 loss (nn):0.6716 c_index: 0.8472, p-value: 3.988e-20
+[early-stopping] counter: 9 out of 25
+Validation loss: 1.0939, Validation c-index: 0.6660
+ Test c-index: 0.8142
+Fold4 Epoch 21/150, 
+[Training]	 loss (nn):0.6698 c_index: 0.8557, p-value: 3.082e-20
+[early-stopping] counter: 10 out of 25
+Validation loss: 0.9464, Validation c-index: 0.6653
+ Test c-index: 0.8458
+Fold4 Epoch 22/150, 
+[Training]	 loss (nn):0.6663 c_index: 0.8579, p-value: 1.871e-20
+[early-stopping] validation cindex increased (0.690763 --> 0.690763). Saving model ...
+Validation loss: 0.9777, Validation c-index: 0.6908
+ Test c-index: 0.8465
+Fold4 Epoch 23/150, 
+[Training]	 loss (nn):0.6428 c_index: 0.8650, p-value: 5.433e-24
+[early-stopping] counter: 1 out of 25
+Validation loss: 1.0621, Validation c-index: 0.6606
+ Test c-index: 0.8307
+Fold4 Epoch 24/150, 
+[Training]	 loss (nn):0.6542 c_index: 0.8564, p-value: 9.684e-21
+[early-stopping] counter: 2 out of 25
+Validation loss: 1.1049, Validation c-index: 0.6566
+ Test c-index: 0.8406
+Fold4 Epoch 25/150, 
+[Training]	 loss (nn):0.6043 c_index: 0.8644, p-value: 2.570e-22
+[early-stopping] counter: 3 out of 25
+Validation loss: 1.0975, Validation c-index: 0.6667
+ Test c-index: 0.8485
+Fold4 Epoch 26/150, 
+[Training]	 loss (nn):0.6103 c_index: 0.8696, p-value: 5.631e-20
+[early-stopping] counter: 4 out of 25
+Validation loss: 1.2813, Validation c-index: 0.6874
+ Test c-index: 0.8142
+Fold4 Epoch 27/150, 
+[Training]	 loss (nn):0.5991 c_index: 0.8821, p-value: 2.328e-22
+[early-stopping] counter: 5 out of 25
+Validation loss: 1.2391, Validation c-index: 0.6693
+ Test c-index: 0.8491
+Fold4 Epoch 28/150, 
+[Training]	 loss (nn):0.5803 c_index: 0.8793, p-value: 3.838e-24
+[early-stopping] counter: 6 out of 25
+Validation loss: 1.1464, Validation c-index: 0.6747
+ Test c-index: 0.8169
+Fold4 Epoch 29/150, 
+[Training]	 loss (nn):0.5659 c_index: 0.8868, p-value: 8.023e-23
+[early-stopping] counter: 7 out of 25
+Validation loss: 1.1815, Validation c-index: 0.6526
+ Test c-index: 0.7978
+Fold4 Epoch 30/150, 
+[Training]	 loss (nn):0.5479 c_index: 0.8847, p-value: 1.271e-26
+[early-stopping] counter: 8 out of 25
+Validation loss: 1.0572, Validation c-index: 0.6720
+ Test c-index: 0.7912
+Fold4 Epoch 31/150, 
+[Training]	 loss (nn):0.5857 c_index: 0.8731, p-value: 1.403e-22
+[early-stopping] counter: 9 out of 25
+Validation loss: 1.3366, Validation c-index: 0.6834
+ Test c-index: 0.8360
+Fold4 Epoch 32/150, 
+[Training]	 loss (nn):0.5258 c_index: 0.8876, p-value: 6.108e-25
+[early-stopping] counter: 10 out of 25
+Validation loss: 1.1958, Validation c-index: 0.6673
+ Test c-index: 0.7971
+Fold4 Epoch 33/150, 
+[Training]	 loss (nn):0.5136 c_index: 0.9037, p-value: 1.095e-24
+[early-stopping] counter: 11 out of 25
+Validation loss: 1.2534, Validation c-index: 0.6707
+ Test c-index: 0.8030
+Fold4 Epoch 34/150, 
+[Training]	 loss (nn):0.5020 c_index: 0.9006, p-value: 2.978e-27
+[early-stopping] counter: 12 out of 25
+Validation loss: 1.5832, Validation c-index: 0.6539
+ Test c-index: 0.8017
+Fold4 Epoch 35/150, 
+[Training]	 loss (nn):0.5367 c_index: 0.8842, p-value: 1.245e-23
+[early-stopping] counter: 13 out of 25
+Validation loss: 1.4873, Validation c-index: 0.6774
+ Test c-index: 0.7905
+Fold4 Epoch 36/150, 
+[Training]	 loss (nn):0.5115 c_index: 0.9032, p-value: 3.008e-26
+[early-stopping] counter: 14 out of 25
+Validation loss: 1.3065, Validation c-index: 0.6727
+ Test c-index: 0.8057
+Fold4 Epoch 37/150, 
+[Training]	 loss (nn):0.4882 c_index: 0.8982, p-value: 3.044e-24
+[early-stopping] counter: 15 out of 25
+Validation loss: 1.3434, Validation c-index: 0.6714
+ Test c-index: 0.7984
+Fold4 Epoch 38/150, 
+[Training]	 loss (nn):0.4742 c_index: 0.9117, p-value: 1.303e-27
+[early-stopping] counter: 16 out of 25
+Validation loss: 1.4465, Validation c-index: 0.6687
+ Test c-index: 0.8024
+Fold4 Epoch 39/150, 
+[Training]	 loss (nn):0.4627 c_index: 0.9111, p-value: 1.129e-26
+[early-stopping] counter: 17 out of 25
+Validation loss: 1.5829, Validation c-index: 0.6660
+ Test c-index: 0.8076
+Fold4 Epoch 40/150, 
+[Training]	 loss (nn):0.4476 c_index: 0.9130, p-value: 1.288e-25
+[early-stopping] counter: 18 out of 25
+Validation loss: 1.4783, Validation c-index: 0.6881
+ Test c-index: 0.7945
+Fold4 Epoch 41/150, 
+[Training]	 loss (nn):0.4890 c_index: 0.8915, p-value: 1.373e-24
+[early-stopping] counter: 19 out of 25
+Validation loss: 1.5940, Validation c-index: 0.6727
+ Test c-index: 0.8235
+Fold4 Epoch 42/150, 
+[Training]	 loss (nn):0.4232 c_index: 0.9171, p-value: 1.020e-28
+[early-stopping] counter: 20 out of 25
+Validation loss: 1.5318, Validation c-index: 0.6560
+ Test c-index: 0.7826
+Fold4 Epoch 43/150, 
+[Training]	 loss (nn):0.4495 c_index: 0.9155, p-value: 4.470e-25
+[early-stopping] counter: 21 out of 25
+Validation loss: 1.6387, Validation c-index: 0.6539
+ Test c-index: 0.8017
+Fold4 Epoch 44/150, 
+[Training]	 loss (nn):0.4477 c_index: 0.9145, p-value: 1.857e-26
+[early-stopping] counter: 22 out of 25
+Validation loss: 1.5924, Validation c-index: 0.6888
+ Test c-index: 0.7708
+Fold4 Epoch 45/150, 
+[Training]	 loss (nn):0.4276 c_index: 0.9177, p-value: 4.865e-26
+[early-stopping] validation cindex increased (0.697456 --> 0.697456). Saving model ...
+Validation loss: 1.5958, Validation c-index: 0.6975
+ Test c-index: 0.8221
+Fold4 Epoch 46/150, 
+[Training]	 loss (nn):0.3957 c_index: 0.9322, p-value: 4.041e-25
+[early-stopping] counter: 1 out of 25
+Validation loss: 1.9430, Validation c-index: 0.6700
+ Test c-index: 0.8221
+Fold4 Epoch 47/150, 
+[Training]	 loss (nn):0.3930 c_index: 0.9263, p-value: 5.062e-26
+[early-stopping] validation cindex increased (0.714190 --> 0.714190). Saving model ...
+Validation loss: 1.7807, Validation c-index: 0.7142
+ Test c-index: 0.7925
+Fold4 Epoch 48/150, 
+[Training]	 loss (nn):0.4144 c_index: 0.9205, p-value: 1.289e-25
+[early-stopping] counter: 1 out of 25
+Validation loss: 1.7741, Validation c-index: 0.6586
+ Test c-index: 0.8017
+Fold4 Epoch 49/150, 
+[Training]	 loss (nn):0.3966 c_index: 0.9240, p-value: 2.488e-26
+[early-stopping] counter: 2 out of 25
+Validation loss: 1.7148, Validation c-index: 0.6560
+ Test c-index: 0.7464
+Fold4 Epoch 50/150, 
+[Training]	 loss (nn):0.3777 c_index: 0.9261, p-value: 1.114e-24
+[early-stopping] counter: 3 out of 25
+Validation loss: 1.8070, Validation c-index: 0.6767
+ Test c-index: 0.8050
+Fold4 Epoch 51/150, 
+[Training]	 loss (nn):0.3922 c_index: 0.9408, p-value: 1.724e-28
+[early-stopping] counter: 4 out of 25
+Validation loss: 1.8562, Validation c-index: 0.6640
+ Test c-index: 0.7978
+Fold4 Epoch 52/150, 
+[Training]	 loss (nn):0.3800 c_index: 0.9254, p-value: 7.458e-22
+[early-stopping] counter: 5 out of 25
+Validation loss: 2.0289, Validation c-index: 0.6412
+ Test c-index: 0.7885
+Fold4 Epoch 53/150, 
+[Training]	 loss (nn):0.3580 c_index: 0.9392, p-value: 3.571e-27
+[early-stopping] counter: 6 out of 25
+Validation loss: 1.8958, Validation c-index: 0.6754
+ Test c-index: 0.7997
+Fold4 Epoch 54/150, 
+[Training]	 loss (nn):0.4020 c_index: 0.9304, p-value: 6.321e-27
+[early-stopping] counter: 7 out of 25
+Validation loss: 1.8953, Validation c-index: 0.6573
+ Test c-index: 0.8109
+Fold4 Epoch 55/150, 
+[Training]	 loss (nn):0.3548 c_index: 0.9408, p-value: 1.088e-26
+[early-stopping] counter: 8 out of 25
+Validation loss: 2.0588, Validation c-index: 0.6573
+ Test c-index: 0.8123
+Fold4 Epoch 56/150, 
+[Training]	 loss (nn):0.3261 c_index: 0.9436, p-value: 2.944e-29
+[early-stopping] counter: 9 out of 25
+Validation loss: 1.9675, Validation c-index: 0.6620
+ Test c-index: 0.7879
+Fold4 Epoch 57/150, 
+[Training]	 loss (nn):0.3179 c_index: 0.9490, p-value: 6.786e-30
+[early-stopping] counter: 10 out of 25
+Validation loss: 2.2661, Validation c-index: 0.6673
+ Test c-index: 0.7971
+Fold4 Epoch 58/150, 
+[Training]	 loss (nn):0.3316 c_index: 0.9434, p-value: 2.578e-29
+[early-stopping] counter: 11 out of 25
+Validation loss: 2.2101, Validation c-index: 0.6519
+ Test c-index: 0.7721
+Fold4 Epoch 59/150, 
+[Training]	 loss (nn):0.3377 c_index: 0.9505, p-value: 1.227e-28
+[early-stopping] counter: 12 out of 25
+Validation loss: 2.0347, Validation c-index: 0.6780
+ Test c-index: 0.7826
+Fold4 Epoch 60/150, 
+[Training]	 loss (nn):0.3452 c_index: 0.9374, p-value: 1.969e-25
+[early-stopping] counter: 13 out of 25
+Validation loss: 2.0481, Validation c-index: 0.6874
+ Test c-index: 0.7859
+Fold4 Epoch 61/150, 
+[Training]	 loss (nn):0.3144 c_index: 0.9539, p-value: 2.337e-29
+[early-stopping] counter: 14 out of 25
+Validation loss: 2.4415, Validation c-index: 0.6526
+ Test c-index: 0.7852
+Fold4 Epoch 62/150, 
+[Training]	 loss (nn):0.3064 c_index: 0.9552, p-value: 2.769e-30
+[early-stopping] counter: 15 out of 25
+Validation loss: 2.1783, Validation c-index: 0.6861
+ Test c-index: 0.7971
+Fold4 Epoch 63/150, 
+[Training]	 loss (nn):0.3313 c_index: 0.9454, p-value: 2.257e-27
+[early-stopping] counter: 16 out of 25
+Validation loss: 2.1499, Validation c-index: 0.6774
+ Test c-index: 0.7905
+Fold4 Epoch 64/150, 
+[Training]	 loss (nn):0.3276 c_index: 0.9400, p-value: 1.720e-29
+[early-stopping] counter: 17 out of 25
+Validation loss: 2.1014, Validation c-index: 0.6593
+ Test c-index: 0.7424
+Fold4 Epoch 65/150, 
+[Training]	 loss (nn):0.3321 c_index: 0.9536, p-value: 2.112e-28
+[early-stopping] counter: 18 out of 25
+Validation loss: 2.0862, Validation c-index: 0.6566
+ Test c-index: 0.7385
+Fold4 Epoch 66/150, 
+[Training]	 loss (nn):0.2998 c_index: 0.9509, p-value: 1.688e-28
+[early-stopping] counter: 19 out of 25
+Validation loss: 2.5183, Validation c-index: 0.6513
+ Test c-index: 0.7727
+Fold4 Epoch 67/150, 
+[Training]	 loss (nn):0.2758 c_index: 0.9591, p-value: 9.922e-30
+[early-stopping] counter: 20 out of 25
+Validation loss: 2.2079, Validation c-index: 0.6633
+ Test c-index: 0.7681
+Fold4 Epoch 68/150, 
+[Training]	 loss (nn):0.2662 c_index: 0.9640, p-value: 7.854e-32
+[early-stopping] counter: 21 out of 25
+Validation loss: 2.3994, Validation c-index: 0.6486
+ Test c-index: 0.7931
+Fold4 Epoch 69/150, 
+[Training]	 loss (nn):0.2693 c_index: 0.9641, p-value: 3.270e-30
+[early-stopping] counter: 22 out of 25
+Validation loss: 2.5153, Validation c-index: 0.6560
+ Test c-index: 0.7800
+Fold4 Epoch 70/150, 
+[Training]	 loss (nn):0.3331 c_index: 0.9420, p-value: 6.202e-27
+[early-stopping] counter: 23 out of 25
+Validation loss: 2.3587, Validation c-index: 0.6432
+ Test c-index: 0.7747
+Fold4 Epoch 71/150, 
+[Training]	 loss (nn):0.2748 c_index: 0.9605, p-value: 1.589e-29
+[early-stopping] counter: 24 out of 25
+Validation loss: 2.3299, Validation c-index: 0.6780
+ Test c-index: 0.7773
+Fold4 Epoch 72/150, 
+[Training]	 loss (nn):0.2594 c_index: 0.9675, p-value: 3.558e-30
+[early-stopping] counter: 25 out of 25
+--------------
+{'model': {'name': 'PatchGCN', 'input_dim': 512, 'hidden_dim': 32, 'output_dim': 1, 'time_bins': 4, 'num_layers': 4, 'dropout': 0.25, 'edge_agg': 'spatial', 'data_type': 'graph', 'loss': 'nll'}, 'training': {'batch_size': 1, 'epoch': 150, 'lr': 0.0001, 'fold': 5, 'save_model': False, 'warmup': 5, 'patience': 25, 'start_epoch': 0, 'verbose': True, 'l1_reg_weight': 1e-05}, 'data': {'adaptor': 'patch_graph', 'spatial_k': 8}}
+Model PatchGCN c-index: ['0.663', '0.716', '0.734', '0.685', '0.792']
+Mean c-index: 0.718

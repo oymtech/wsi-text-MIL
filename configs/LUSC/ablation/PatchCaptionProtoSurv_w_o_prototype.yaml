@@ -1,0 +1,60 @@
+model:
+  name: PatchCaptionProtoSurv
+  input_dim: 512
+  hidden_dims:
+  - 256
+  - 64
+  report_input_dim: 768
+  output_dim: 1
+  time_bins: 4
+  loss: nll
+  act: relu
+  dropout: 0.2
+  dstate: 16
+  dconv: 4
+  expand: 2
+  layer: 2
+  bimamba_type: v2
+  nslices: 4
+  dropout1: 0.7
+  dropout2: 0.3
+  proto_weight: 0.0
+  proto_div_weight: 0.0
+  proto_contrast_tau: 0.2
+  proto_queue_min_len: 8
+  proto_confidence: true
+  proto_contrast_weight: 0.001
+  soft_contrast_tau: 0.1
+  soft_pos_weight: 0.8
+  soft_sim_threshold: 0.5
+training:
+  batch_size: 1
+  epoch: 150
+  lr: 0.0001
+  fold: 5
+  warmup: 5
+  patience: 25
+  start_epoch: 0
+  verbose: false
+  save_model: false
+  l1_reg_weight: 1.0e-05
+data:
+  adaptor: patch_text_report
+final_result:
+  source_log: final_result_logs/patch_caption_report_LUSC_PatchCaptionProtoSurv_mean0.551.log
+  gpu: 5
+  fold_cindex:
+  - 0.586
+  - 0.507
+  - 0.563
+  - 0.531
+  - 0.567
+  mean_cindex: 0.551
+  std_cindex: 0.031
+  note: model/training/data copied from selected final result log
+proto_guide_baseline:
+  tag: ordinary_report_guidance
+  question: Remove prototype alignment while keeping ordinary contrastive report guidance.
+  original_proto_weight: 0.01
+  original_proto_contrast_weight: 0.001
+  fallback_proto_contrast_weight: 0.001

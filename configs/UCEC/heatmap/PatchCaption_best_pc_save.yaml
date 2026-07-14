@@ -1,0 +1,39 @@
+model:
+  name: PatchCaption
+  input_dim: 512
+  hidden_dims:
+  - 256
+  - 64
+  report_input_dim: 768
+  output_dim: 1
+  time_bins: 4
+  loss: nll
+  act: relu
+  dropout: 0.5
+  dstate: 16
+  dconv: 4
+  expand: 2
+  layer: 2
+  bimamba_type: v2
+  nslices: 4
+  distill: false
+  dropout1: 0.0
+  dropout2: 0.0
+  caption_weight: 1.0
+training:
+  batch_size: 1
+  epoch: 150
+  lr: 0.0001
+  fold: 5
+  warmup: 5
+  patience: 25
+  start_epoch: 0
+  verbose: true
+  save_model: true
+  l1_reg_weight: 1.0e-05
+data:
+  adaptor: patch_text_report
+heatmap_note:
+  source: "Best completed UCEC p+c run: logs/ucec_queue/PatchCaption_UCEC_pc_do10_do20_dropout0.5_GPU4_20260704_002320.log"
+  mean_cindex: 0.711
+  purpose: "Re-run once with save_model=true to produce checkpoints for pathology heatmaps."
